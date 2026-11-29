@@ -12,7 +12,7 @@ import { organizationsQuery } from "@/features/workspace/queries";
 import { useSessionUserId } from "@/features/workspace/session";
 import { PageSkeleton } from "@/features/workspace/skeletons";
 import { billingHref, plans } from "@/lib/plans";
-import { intentQuery, readIntent, saveIntent } from "./intent";
+import { clearIntent, intentQuery, readIntent, saveIntent } from "./intent";
 
 // Entry point from the pricing page: finds the organization to bill and opens its
 // billing page with the chosen plan, without starting a payment on its own.
@@ -29,6 +29,11 @@ export function BillingStart() {
   const destination = !intent ? "/pricing" : !loaded ? null
     : owned.length === 1 ? billingHref(owned[0].id) + "?" + intentQuery(intent)
     : list.length === 0 ? "/dashboard" : null;
+
+  // This page handles the plan from its URL, so a copy saved by the pricing page mustn't redirect again.
+  useEffect(() => {
+    if (intent) clearIntent();
+  }, [intent]);
 
   useEffect(() => {
     if (!destination) return;

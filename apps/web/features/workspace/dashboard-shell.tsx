@@ -9,11 +9,12 @@ import {
   UserCircleIcon,
 } from "@phosphor-icons/react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
 import { Brand } from "@/components/brand";
 import { Modal } from "@/components/modal";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { billingStartHref, takeIntent } from "@/features/billing/intent";
 import { NotificationBell } from "@/features/notifications/notification-bell";
 import { notificationAccessLost } from "@/features/notifications/queries";
 import { SidebarNavigation } from "./sidebar-navigation";
@@ -23,6 +24,15 @@ import { WorkspaceNavigation } from "./workspace-navigation";
 export function DashboardShell({ children }: { children: React.ReactNode; }) {
   const pathname = usePathname();
   const { projectId, project, organization } = useWorkspaceSelection();
+  const router = useRouter();
+  const hasOrganization = Boolean(organization.data);
+  // A plan chosen on the pricing page before sign-up resumes once an organization exists,
+  // wherever onboarding lands (it ends on the new project's page).
+  useEffect(() => {
+    if (!hasOrganization) return;
+    const intent = takeIntent();
+    if (intent) router.replace(billingStartHref(intent));
+  }, [hasOrganization, router]);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const closeMobile = useCallback(() => setMobileOpen(false), []);
