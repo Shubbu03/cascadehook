@@ -3,6 +3,7 @@ import type { CaptureRecord } from "./capture";
 import { hashToken, sameHash, tokenPattern } from "./ids";
 import { limits, maxRequests, ttlMs } from "./limits";
 import { closeCodes, subprotocol, type CapturedRequest, type InboxInfo, type ServerMessage } from "./protocol";
+import { verificationProof } from "./verification";
 
 type Meta = {
   inbox_id: string;
@@ -59,6 +60,12 @@ const schema = [
     truncated INTEGER NOT NULL CHECK (truncated IN (0, 1))
   )`,
 ];
+
+// Separate from meta so inboxes created before this table existed can add it.
+const verificationSchema = `CREATE TABLE IF NOT EXISTS verification (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  signing_key BLOB NOT NULL CHECK (length(signing_key) = 32)
+)`;
 
 function base64(bytes: Uint8Array) {
   let binary = "";
@@ -168,6 +175,8 @@ export class Inbox extends DurableObject<Env> {
       record.truncated ? 1 : 0,
     ).one();
     sql.exec("DELETE FROM requests WHERE seq <= (SELECT seq FROM requests ORDER BY seq DESC LIMIT 1 OFFSET ?)", maxRequests);
+    const key = this.signingKey();
+    const proof = key ? await verificationProof(record, key) : null;
 
     const viewers = this.ctx.getWebSockets("viewer");
     if (viewers.length > 0) {
@@ -180,7 +189,28 @@ export class Inbox extends DurableObject<Env> {
         }
       }
     }
+    if (proof) return { status: "captured", response: { status: 200, type: "application/json", body: proof } };
     return { status: "captured", response: { status: meta.response_status, type: meta.response_type, body: meta.response_body } };
+  }
+
+  private signingKey(): Uint8Array | null {
+    const sql = this.ctx.storage.sql;
+    if (sql.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'verification'").toArray().length === 0) return null;
+    const row = sql.exec<{ signing_key: ArrayBuffer }>("SELECT signing_key FROM verification WHERE id = 1").toArray()[0];
+    return row ? new Uint8Array(row.signing_key) : null;
+  }
+
+  // Held only for the inbox's lifetime; wipe() deletes it with everything else.
+  async setSigningKey(tokenHash: ArrayBuffer, key: Uint8Array) {
+    const meta = await this.live();
+    if (!meta || !sameHash(meta.token_hash, tokenHash)) return false;
+    const sql = this.ctx.storage.sql;
+    this.ctx.storage.transactionSync(() => {
+      sql.exec(verificationSchema);
+      sql.exec("INSERT INTO verification (id, signing_key) VALUES (1, ?) ON CONFLICT (id) DO UPDATE SET signing_key = excluded.signing_key",
+        key.buffer.slice(key.byteOffset, key.byteOffset + key.byteLength));
+    });
+    return true;
   }
 
   async remove(tokenHash: ArrayBuffer) {

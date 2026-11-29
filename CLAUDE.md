@@ -78,7 +78,9 @@ enable them; fixtures use a private schema and are rolled back.
   - The one scoped exception is the webhook tester inbox (`apps/inbox`). It
     stores visitors' test requests on its own Worker and Durable Objects, away
     from the Go API and Postgres, and deletes them after 24h. It still never
-    logs request contents or tokens.
+    logs request contents or tokens. For a dashboard test endpoint it also holds
+    that endpoint's signing key until the inbox expires, only to answer the
+    ownership challenge.
 - **Config:** env vars are parsed and bounded in `internal/config`. An
   explicitly empty value is an error, not a default.
 - **Schema:**

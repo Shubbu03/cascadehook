@@ -39,4 +39,5 @@ export type ErrorCode =
   | "upgrade_required"
   | "method_not_allowed"
   | "body_too_large"
+  | "invalid_signing_secret"
   | "internal_error";

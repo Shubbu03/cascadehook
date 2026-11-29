@@ -6,7 +6,7 @@ import { SetupSkeleton } from "@/features/workspace/skeletons";
 import { useAuth } from "@clerk/nextjs";
 import { PlusIcon, TerminalWindowIcon } from "@phosphor-icons/react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ProjectEnvironment } from "@/features/projects/project-environment";
 import { PageHeader } from "@/components/page-header";
 import { LoadMore, QueryState, RefreshButton } from "@/components/query-state";
@@ -22,6 +22,10 @@ import { OverviewMetrics } from "./overview-metrics";
 import { OverviewSetup } from "./overview-setup";
 import { setupEndpointsQuery } from "./queries";
 import { queryKeys } from "@/lib/query-keys";
+import { TestDeliveryCard } from "@/features/test-delivery/test-delivery-card";
+import { isTestEndpoint } from "@/features/test-delivery/identity";
+import { removeExpiredTestEndpoints } from "@/features/test-delivery/test-endpoint";
+import { inboxBaseURL } from "@/features/tools/webhook-tester/inbox-client";
 
 export function ProjectOverview() {
   const { project, canManage, availabilityKnown, suspended } = useProject();
@@ -36,6 +40,21 @@ export function ProjectOverview() {
   const [registering, setRegistering] = useState(false);
   const [agentSiteOrigin, setAgentSiteOrigin] = useState<string | null>(null);
   const items = endpoints.data?.pages.flatMap((page) => page.data) ?? [];
+  // Setup progress tracks the user's own receivers; a test endpoint mustn't complete it.
+  const receivers = items.filter((endpoint) => !isTestEndpoint(endpoint));
+  const offerTest = canManage && Boolean(inboxBaseURL) && availabilityKnown && !suspended &&
+    !receivers.some((endpoint) => endpoint.enabled);
+  const cleanedUp = useRef(false);
+  const { data: endpointPages, refetch: refetchEndpoints } = endpoints;
+
+  useEffect(() => {
+    if (!canManage || suspended || !endpointPages || cleanedUp.current) return;
+    cleanedUp.current = true;
+    const loaded = endpointPages.pages.flatMap((page) => page.data);
+    void removeExpiredTestEndpoints(project.id, loaded, getToken).then((removed) => {
+      if (removed > 0) void refetchEndpoints();
+    });
+  }, [canManage, suspended, endpointPages, project.id, getToken, refetchEndpoints]);
 
   async function refresh() {
     setRefreshing(true);
@@ -92,9 +111,10 @@ export function ProjectOverview() {
         }
       />
       <QueryState query={endpoints} loading={<SetupSkeleton />}>
+        {endpoints.data && offerTest && <TestDeliveryCard endpoints={items} />}
         {endpoints.data && (
           <OverviewSetup
-            endpoints={items}
+            endpoints={receivers}
             onPublish={(endpoint) => setPublisher({ endpoint })}
             onRegister={() => setRegistering(true)}
             loadMore={<LoadMore query={endpoints} label="Load more endpoints" />}
