@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"cascadehook/internal/billing"
+	"cascadehook/internal/notifications"
 	"github.com/google/uuid"
 )
 
@@ -215,5 +216,38 @@ func TestReleaseExpiredCheckoutNeedsMatchingSession(t *testing.T) {
 	var audits int
 	if err := f.db.pool.QueryRow(ctx, `SELECT count(*) FROM billing_recovery_actions WHERE organization_id=$1 AND operator_label='system-reconciler' AND provider_reference='cks_1'`, f.org).Scan(&audits); err != nil || audits != 1 {
 		t.Fatalf("audit rows %d %v", audits, err)
+	}
+}
+
+// Billing notices email owners by default; only unchecking the Billing category stops them.
+func TestBillingNoticeEmailsByDefault(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		categories []notifications.Category
+		want       int
+	}{
+		{name: "no saved preferences", want: 1},
+		{name: "billing unchecked", categories: []notifications.Category{notifications.Delivery}, want: 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newBillingFixture(t)
+			ctx := t.Context()
+			if tc.categories != nil {
+				preferences := notifications.DefaultPreferences()
+				preferences.EmailCategories = tc.categories
+				if err := f.db.SaveNotificationPreferences(ctx, f.user, preferences); err != nil {
+					t.Fatal(err)
+				}
+			}
+			f.provider.paid = true
+			if err := f.db.SyncBilling(ctx, f.org, "sub_1", "evt_1", f.provider, true); err != nil {
+				t.Fatal(err)
+			}
+			var emails int
+			if err := f.db.pool.QueryRow(ctx, `SELECT count(*) FROM email_outbox e JOIN notifications n ON n.id=e.notification_id
+				WHERE n.organization_id=$1 AND n.category='billing' AND e.recipient_user_id=$2`, f.org, f.user).Scan(&emails); err != nil || emails != tc.want {
+				t.Fatalf("billing emails queued: %d, want %d (%v)", emails, tc.want, err)
+			}
+		})
 	}
 }

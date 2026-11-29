@@ -75,12 +75,12 @@ func emitNotification(ctx context.Context, tx pgx.Tx, event notificationEvent) (
 	// Opt-in is checked at creation and again before sending. Existing inbox
 	// history is never mailed when a user first enables email notifications.
 	rows, err := tx.Query(ctx, `SELECT r.user_id
-		FROM notification_recipients r JOIN notification_preferences prefs ON prefs.user_id=r.user_id
+		FROM notification_recipients r LEFT JOIN notification_preferences prefs ON prefs.user_id=r.user_id
 		LEFT JOIN organization_notification_preferences op ON op.user_id=r.user_id AND op.organization_id=r.organization_id
 		LEFT JOIN project_notification_preferences pp ON pp.user_id=r.user_id AND pp.project_id=$3
-		WHERE r.notification_id=$1 AND prefs.email_enabled AND $2=ANY(prefs.email_categories)
+		WHERE r.notification_id=$1 AND `+notificationEmailWanted("$2::text", "$4::text")+`
 		AND coalesce(pp.email_enabled,true) AND coalesce(op.email_enabled,true)
-		AND $4=ANY(prefs.email_severities) AND $5::text `+notificationEmailTypeFilter,
+		AND $5::text `+notificationEmailTypeFilter,
 		id, event.Category, nullableUUID(event.ProjectID), event.Severity, event.Type)
 	if err != nil {
 		return uuid.Nil, fmt.Errorf("select notification email recipients: %w", err)
