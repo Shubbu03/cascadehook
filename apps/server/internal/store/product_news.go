@@ -14,7 +14,6 @@ type ProductNewsUser struct {
 	Synced  bool
 }
 
-
 func (s *Store) ProductNewsUsers(ctx context.Context) ([]ProductNewsUser, error) {
 	rows, err := s.pool.Query(ctx, `SELECT id, identity_subject, product_news_synced_at IS NOT NULL
 		FROM users WHERE deletion_requested_at IS NULL ORDER BY id`)
