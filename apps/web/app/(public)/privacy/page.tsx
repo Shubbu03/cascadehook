@@ -24,8 +24,10 @@ export default function Page() {
       <h2>How information is used</h2>
       <p>We use this information to authenticate users, enforce organization access, deliver events to the endpoints you configure, send transactional messages, answer support requests, prevent abuse, and diagnose failures.</p>
       <p>You control the event payloads and receiver destinations. Avoid publishing data you do not have permission to share. Receivers independently control the data delivered to them.</p>
+      <h2>Product news</h2>
+      <p>If you have an account, we may occasionally email you about new features, changes to plans, and offers. Every product news email has an unsubscribe link, and unsubscribing doesn&apos;t affect account, security, or billing emails. To send them, your account email address is added to our contact list at Resend and removed after your account is deleted.</p>
       <h2>Service providers</h2>
-      <p>Clerk processes authentication and identity; Resend processes transactional and support email. Our hosting and database providers process application data to run the service. These providers may process data outside India under their own service terms and privacy policies.</p>
+      <p>Clerk processes authentication and identity; Resend processes transactional, support, and product news email. Our hosting and database providers process application data to run the service. These providers may process data outside India under their own service terms and privacy policies.</p>
       <h2>Retention and deletion</h2>
       <p>Event payloads and delivery history are removed by scheduled retention cleanup. Active deliveries and recent replay work can delay cleanup. Aggregate usage and operational records can remain after event payloads are removed. Notification history is normally retained for 90 days.</p>
       <p>Account and organization deletion request background cleanup. Provider records and backups may persist under their retention policies. Email us for questions about support-message retention or deletion.</p>
