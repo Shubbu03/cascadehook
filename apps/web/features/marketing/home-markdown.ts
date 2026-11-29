@@ -43,7 +43,7 @@ Send webhooks to your customers without building the delivery infrastructure. Si
 Every plan includes Standard Webhooks signing, retries, replay, and delivery history. The free plan needs no card.
 
 ${plans.map((plan) => `- ${plan.name}, ${monthlyPrice(plan)} a month: ${planSummary(plan)}`).join("\n")}
-- Every plan: ${deliveryLimits.attempts} attempts per delivery over ${deliveryLimits.windowHours} hours, and event payloads up to ${deliveryLimits.payloadKiB} KiB
+- Every plan: ${deliveryLimits.attempts} attempts per delivery within a ${deliveryLimits.windowHours}-hour window, and event payloads up to ${deliveryLimits.payloadKiB} KiB
 
 Annual billing, limits, and refunds are on the [pricing page](${siteURL}${pricingPath}).
 

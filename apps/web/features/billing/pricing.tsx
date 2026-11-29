@@ -7,7 +7,7 @@ import { pricingFaq } from "./pricing-content";
 
 const included = [
   "Standard Webhooks signing",
-  `${deliveryLimits.attempts} attempts over up to ${deliveryLimits.windowHours} hours`,
+  `${deliveryLimits.attempts} attempts within a ${deliveryLimits.windowHours}-hour window`,
   "Replay and full attempt history",
   `${deliveryLimits.payloadKiB} KiB event payloads`,
   "Verified endpoints, public IPs only",

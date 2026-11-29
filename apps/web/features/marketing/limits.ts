@@ -10,6 +10,7 @@ export const deliveryLimits = {
 // Default delivery policy from migrations/00026_expand_settings.sql and the jitter in delivery/outcome.go.
 export const retryDelaysSeconds = [15, 60, 300, 1800, 7200, 21600, 64800] as const;
 export const retryJitterPercent = 20;
+export const defaultRetryHours = Math.round(retryDelaysSeconds.reduce((sum, delay) => sum + delay, 0) / 3600);
 
 export const count = (value: number) => value.toLocaleString("en-US");
 

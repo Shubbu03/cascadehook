@@ -1,10 +1,10 @@
 import type { FaqItem } from "@/components/marketing/faq-list";
-import { cheapestPaidPlan, deliveryLimits, freePlan, monthlyDeliveries, monthlyPrice, pricingPath } from "./limits";
+import { cheapestPaidPlan, defaultRetryHours, deliveryLimits, freePlan, monthlyDeliveries, monthlyPrice, pricingPath } from "./limits";
 
 export const homeTitle = "Cascadehook — Outbound Webhook Delivery Service";
 
 export const homeDescription =
-  "Outbound webhook delivery for SaaS and API teams. Publish an event once; Cascadehook signs it, retries failures for 72 hours, and logs every attempt.";
+  "Outbound webhook delivery for SaaS and API teams. Publish an event once; Cascadehook signs it, retries failures for up to 72 hours, and logs every attempt.";
 
 export const homeFaq: FaqItem[] = [
   {
@@ -30,7 +30,7 @@ export const homeFaq: FaqItem[] = [
   },
   {
     question: "What happens when an endpoint is down?",
-    answer: `Timeouts, network errors, and 408, 429, and 5xx responses are retried up to ${deliveryLimits.attempts} times over ${deliveryLimits.windowHours} hours with jittered backoff. If every attempt fails, the delivery is marked failed and you can replay it once the endpoint is back.`,
+    answer: `Timeouts, network errors, and 408, 429, and 5xx responses are retried up to ${deliveryLimits.attempts} times with jittered backoff, about ${defaultRetryHours} hours in all by default. You can change the delays for each project, within a ${deliveryLimits.windowHours}-hour window. If every attempt fails, the delivery is marked failed and you can replay it once the endpoint is back.`,
   },
   {
     question: "How do my customers verify a webhook?",
