@@ -119,7 +119,7 @@ export const stripeContent: VerifierContent = {
   provider: "stripe",
   path: "/tools/stripe-webhook-signature-verifier",
   title: "Stripe webhook signature verifier",
-  metaTitle: "Stripe Webhook Signature Verifier",
+  metaTitle: "Stripe Webhook Signature Verifier (Stripe-Signature)",
   description:
     "Free Stripe webhook signature checker. Paste the Stripe-Signature header, signing secret, and raw body to see why verification fails. Runs in your browser.",
   intro: "Check a Stripe-Signature header against your endpoint's signing secret and see exactly why verification fails. Nothing you paste leaves your browser.",
