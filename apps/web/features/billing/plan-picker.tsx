@@ -8,7 +8,7 @@ import { cn } from "@/lib/classes";
 import { formatBytes } from "@/lib/format";
 import { discountedPrice, plans, planPrice, type BillingInterval, type FoundingOffer, type Plan } from "@/lib/plans";
 import { BillingIntervalPicker } from "./billing-interval";
-import { billingStartHref } from "./intent";
+import { billingStartHref, saveIntent } from "./intent";
 import { planBlurbs } from "./pricing-content";
 import { useFoundingOffer } from "./use-founding-offer";
 
@@ -82,7 +82,8 @@ export function PlanPicker() {
                 {free ? "No card required. No expiry." : founding ? `Founding price ${foundingTerm(founding)}, then ${planPrice(plan, interval)} per ${interval === "annual" ? "year" : "month"}.`
                   : interval === "annual" ? "Billed yearly, two months free. Allowances reset monthly." : "Billed monthly. Cancel future renewals anytime."}
               </p>
-              <Link href={free ? "/login" : billingStartHref({ plan: plan.id, interval })} className={buttonStyles({ variant: isFeatured ? "primary" : "secondary", className: press })}>
+              <Link href={free ? "/login" : billingStartHref({ plan: plan.id, interval })}
+                onClick={free ? undefined : () => saveIntent({ plan: plan.id, interval })} className={buttonStyles({ variant: isFeatured ? "primary" : "secondary", className: press })}>
                 {free ? "Start free" : "Choose " + plan.name}
               </Link>
               <dl className="mt-7 grid gap-3.5 border-t border-dashed border-border pt-6 text-[13px] [&>div]:flex [&>div]:justify-between [&>div]:gap-3.5 [&_dt]:text-muted [&_dd]:text-right [&_dd]:tabular-nums">

@@ -27,7 +27,7 @@ const categories: { id: NotificationCategory; title: string; description: string
   { id: "team", title: "Team activity", description: "Membership changes and invitation updates." },
   { id: "access", title: "Access changes", description: "Changes to your organization role and permissions." },
   { id: "project", title: "Project activity", description: "Project pauses and resumptions. Creation and name changes stay in-app." },
-  { id: "billing", title: "Billing", description: "Plan purchases, changes, cancellations, and payment problems. Only owners and admins receive these." },
+  { id: "billing", title: "Billing", description: "Plan purchases, changes, cancellations, and payment problems. Only owners and admins receive these, and they’re emailed even when other email notifications are off." },
 ];
 
 function useNotificationPreferences() {
@@ -86,7 +86,7 @@ export function AccountNotificationPreferences() {
         {!current.email_available && <p role="status" className="mb-6 text-[13px]/7 text-muted">Email delivery isn’t configured for this installation. Your in-app notifications are still available.</p>}
         <SettingsSection title="What to email you" description="Choose your alert categories. You’ll only receive updates your organization role allows you to see.">
           {categories.map((category) => <SettingsSwitch key={category.id} title={category.title} description={category.description}
-            checked={current.email_categories.includes(category.id)} disabled={save.isPending || !current.email_enabled || !current.email_available || !verified}
+            checked={current.email_categories.includes(category.id)} disabled={save.isPending || (!current.email_enabled && category.id !== "billing") || !current.email_available || !verified}
             onChange={(checked) => save.mutate({ email_enabled: current.email_enabled,
               email_categories: checked ? [...current.email_categories, category.id] : current.email_categories.filter((item) => item !== category.id), email_severities: current.email_severities })} />)}
         </SettingsSection>

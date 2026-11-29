@@ -14,6 +14,13 @@ import (
 // to every email category. Share this policy with enqueue and send-time checks.
 const notificationEmailTypeFilter = `NOT IN ('project_created','project_renamed')`
 
+// Billing notices are account-critical: they email by default, even with other email off,
+// until the user unchecks the Billing category. Everything else follows the opt-in switch.
+func notificationEmailWanted(category, severity string) string {
+	return `((prefs.email_enabled AND ` + category + `=ANY(prefs.email_categories) AND ` + severity + `=ANY(prefs.email_severities))
+	OR (` + category + `='billing' AND (prefs.user_id IS NULL OR 'billing'=ANY(prefs.email_categories))))`
+}
+
 // Recheck current membership generation, role, deletion state and preferences.
 // The joins match inbox visibility; knowing a notification ID grants no access.
 const notificationEmailJoins = ` FROM email_outbox e
@@ -28,12 +35,12 @@ const notificationEmailJoins = ` FROM email_outbox e
 	LEFT JOIN organization_notification_preferences op ON op.user_id=r.user_id AND op.organization_id=r.organization_id
 	LEFT JOIN project_notification_preferences pp ON pp.user_id=r.user_id AND pp.project_id=n.project_id `
 
-const notificationEmailEligible = `u.deletion_requested_at IS NULL AND o.deletion_requested_at IS NULL
+var notificationEmailEligible = `u.deletion_requested_at IS NULL AND o.deletion_requested_at IS NULL
 	AND n.type ` + notificationEmailTypeFilter + `
 	AND (n.project_id IS NULL OR (p.id IS NOT NULL AND p.deletion_requested_at IS NULL))
 	AND (r.required_role='member' OR m.role='owner' OR (r.required_role='manager' AND m.role='admin'))
-	AND (n.type='email_test' OR (prefs.email_enabled AND n.category=ANY(prefs.email_categories)
-	AND n.severity=ANY(prefs.email_severities) AND coalesce(pp.email_enabled,true) AND coalesce(op.email_enabled,true)))
+	AND (n.type='email_test' OR (` + notificationEmailWanted("n.category", "n.severity") + `
+	AND coalesce(pp.email_enabled,true) AND coalesce(op.email_enabled,true)))
 	AND n.created_at > clock_timestamp()-interval '23 hours'`
 
 func claimNotificationEmail(ctx context.Context, tx pgx.Tx) (*mailoutbox.Job, error) {

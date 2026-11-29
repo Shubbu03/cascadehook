@@ -21,7 +21,7 @@ export function billingStartHref(intent: BillingIntent) {
   return "/dashboard/billing?" + intentQuery(intent);
 }
 
-// Sign-up and onboarding drop query strings, so the chosen plan waits here for up to an hour.
+// Sign-in, sign-up, and onboarding can drop query strings, so the chosen plan waits here for up to an hour.
 export function saveIntent(intent: BillingIntent) {
   try {
     sessionStorage.setItem(storageKey, JSON.stringify({ ...intent, savedAt: Date.now() }));
@@ -39,4 +39,10 @@ export function takeIntent(): BillingIntent | null {
   } catch {
     return null;
   }
+}
+
+export function clearIntent() {
+  try {
+    sessionStorage.removeItem(storageKey);
+  } catch {}
 }
