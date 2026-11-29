@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuth } from "@clerk/nextjs";
-import { ArrowRightIcon, CheckCircleIcon, CircleNotchIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, CheckCircleIcon, CircleNotchIcon, PaperPlaneTiltIcon, XIcon } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -12,6 +12,7 @@ import { projectHref, useProject } from "@/features/projects/project-workspace";
 import { useSessionUserId } from "@/features/workspace/session";
 import { endpointKeys } from "@/features/endpoints/types";
 import { queryKeys } from "@/lib/query-keys";
+import { dismissTestDelivery } from "./dismissal";
 import { testEventType } from "./identity";
 import { runTestDelivery, type TestResult, type TestStep } from "./test-endpoint";
 
@@ -87,14 +88,25 @@ export function TestDeliveryCard({ endpoints }: { endpoints: Endpoint[] }) {
               : <>Cascadehook creates a temporary endpoint on its webhook tester, verifies it, and sends one signed test event. The test endpoint only receives <code className="font-mono text-[0.95em]">{testEventType}</code> events, replaces any earlier one, and stops working after 24 hours.</>}
           </p>
         </div>
-        {!succeeded && (
-          <Button type="button" data-ui="button" size="small" className="leading-[1.4]" disabled={running} onClick={() => void start()}>
-            {running
-              ? <CircleNotchIcon size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
-              : <PaperPlaneTiltIcon size={16} aria-hidden="true" />}
-            {state.status === "error" ? "Try again" : "Send a test delivery"}
+        <div className="flex items-start gap-2">
+          {!succeeded && (
+            <Button type="button" data-ui="button" size="small" className="leading-[1.4]" disabled={running} onClick={() => void start()}>
+              {running
+                ? <CircleNotchIcon size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                : <PaperPlaneTiltIcon size={16} aria-hidden="true" />}
+              {state.status === "error" ? "Try again" : "Send a test delivery"}
+            </Button>
+          )}
+          <Button
+            type="button"
+            data-ui="button" variant="quiet" size="small" className="leading-[1.4] shrink-0 p-2 -mr-2 -mt-1"
+            aria-label="Dismiss test delivery"
+            disabled={running}
+            onClick={() => dismissTestDelivery(project.id)}
+          >
+            <XIcon size={16} aria-hidden="true" />
           </Button>
-        )}
+        </div>
       </div>
       <p className="mt-3 text-[12px] text-muted min-h-4.5" role="status" aria-live="polite">
         {running && <>{stepLabels[state.step]}…</>}
