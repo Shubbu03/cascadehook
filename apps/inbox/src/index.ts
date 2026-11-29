@@ -1,7 +1,8 @@
-import { toRecord } from "./capture";
+import { readCapped, toRecord } from "./capture";
 import { hashToken, inboxIdPattern, newInboxId, newToken, tokenPattern } from "./ids";
 import { limits } from "./limits";
 import type { CreatedInbox, ErrorCode } from "./protocol";
+import { decodeSigningSecret } from "./verification";
 
 export { Inbox } from "./inbox";
 
@@ -48,7 +49,7 @@ function allowedOrigins(env: Env) {
 function viewerCors(origin: string): Record<string, string> {
   return {
     "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Methods": "POST, DELETE",
+    "Access-Control-Allow-Methods": "POST, PUT, DELETE",
     "Access-Control-Allow-Headers": "Authorization, Content-Type",
     "Access-Control-Max-Age": "600",
     Vary: "Origin",
@@ -96,6 +97,22 @@ async function viewerApi(request: Request, env: Env, segments: string[]) {
     const token = bearer(request);
     // A wrong token looks the same as a missing inbox.
     if (!token || !(await stub.remove(await hashToken(token)))) return problem(404, "inbox_not_found", cors);
+    return new Response(null, { status: 204, headers: cors });
+  }
+
+  // PUT /_api/inboxes/{id}/signing-secret lets a Cascadehook test endpoint pass its ownership challenge.
+  if (segments.length === 3 && segments[2] === "signing-secret") {
+    if (request.method !== "PUT") return problem(405, "method_not_allowed", { ...cors, Allow: "PUT" });
+    const token = bearer(request);
+    const { bytes, truncated } = await readCapped(request.body, 1024);
+    let key: Uint8Array | null = null;
+    try {
+      key = truncated ? null : decodeSigningSecret((JSON.parse(new TextDecoder().decode(bytes)) as { signing_secret?: unknown }).signing_secret);
+    } catch {
+      key = null;
+    }
+    if (!key) return problem(422, "invalid_signing_secret", cors);
+    if (!token || !(await stub.setSigningKey(await hashToken(token), key))) return problem(404, "inbox_not_found", cors);
     return new Response(null, { status: 204, headers: cors });
   }
 

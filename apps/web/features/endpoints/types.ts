@@ -1,3 +1,5 @@
+import { isExpiredTestEndpoint, isTestEndpoint } from "@/features/test-delivery/identity";
+
 export type Endpoint = {
   id: string;
   project_id: string;
@@ -34,7 +36,9 @@ export const endpointKeys = {
     ["endpoint", userId, projectId, endpointId] as const,
 };
 
-export function endpointState(endpoint: Endpoint) {
+export function endpointState(endpoint: Endpoint, now = Date.now()) {
+  if (isExpiredTestEndpoint(endpoint, now)) return "Test endpoint · Expired";
+  if (isTestEndpoint(endpoint)) return endpoint.enabled ? "Test endpoint · Enabled" : "Test endpoint";
   if (endpoint.enabled) return "Enabled";
   if (!endpoint.has_signing_secret) return "Needs signing secret";
   if (!endpoint.verified_at) return "Needs verification";

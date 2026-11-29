@@ -70,7 +70,7 @@ export const githubContent: VerifierContent = {
   provider: "github",
   path: "/tools/github-webhook-signature-verifier",
   title: "GitHub webhook signature verifier",
-  metaTitle: "GitHub Webhook Signature Verifier",
+  metaTitle: "GitHub Webhook Signature Verifier (X-Hub-Signature-256)",
   description:
     "Free GitHub webhook signature checker. Paste X-Hub-Signature-256, the secret, and the raw payload to see why verification fails. Runs in your browser.",
   intro: "Check an X-Hub-Signature-256 header against your webhook's secret and see why verification fails. Nothing you paste leaves your browser.",

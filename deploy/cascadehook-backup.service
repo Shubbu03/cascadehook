@@ -1,0 +1,12 @@
+[Unit]
+Description=CascadeHook encrypted database backup to R2
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/cascadehook/backup.env
+ExecStart=/opt/cascadehook/deploy/backup.sh
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=45min

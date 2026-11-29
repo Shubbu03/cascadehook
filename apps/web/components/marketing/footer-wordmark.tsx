@@ -8,10 +8,11 @@ const TAU = Math.PI * 2;
 const TUNING = {
   rx: 115,
   ry: 85,
-  follow: 0.11,
+  // How far the ink trails the pointer; fullAt scales with it so the blob grows the same amount while moving.
+  follow: 0.2,
   attack: 0.16,
   release: 0.015,
-  fullAt: 60,
+  fullAt: 32,
   response: 0.6,
   ragged: 0.3,
   boil: 0.02,
@@ -35,6 +36,9 @@ type Flow = {
   lastTime: number;
   frame: number | null;
   active: boolean;
+  pointerX: number;
+  pointerY: number;
+  snap: boolean;
 };
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -109,10 +113,12 @@ export function FooterWordmark() {
   const haloMaskId = `${uid}-halo`;
   const ink = useRef<SVGPathElement>(null);
   const halo = useRef<SVGPathElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
   const preference = useRef<MediaQueryList | null>(null);
   const flow = useRef<Flow>({
     x: 600, y: 64, targetX: 600, targetY: 64, tailX: 600, tailY: 64,
     angle: 0, phase: 0, energy: 0, drag: 0, lastTime: 0, frame: null, active: false,
+    pointerX: 0, pointerY: 0, snap: false,
   });
 
   useEffect(() => {
@@ -131,9 +137,25 @@ export function FooterWordmark() {
     halo.current?.setAttribute("d", blobPath(s, true));
   }
 
+  // Pointer events only record coordinates; the box is read once per frame, before any path is written.
+  function aim(s: Flow) {
+    const box = svg.current?.getBoundingClientRect();
+    if (!box?.width) return;
+    const scale = VIEW_W / box.width;
+    s.targetX = (s.pointerX - box.left) * scale;
+    s.targetY = (s.pointerY - box.top) * scale;
+    if (!s.snap) return;
+    s.snap = false;
+    s.x = s.tailX = s.targetX;
+    s.y = s.tailY = s.targetY;
+    s.drag = 0;
+    s.lastTime = 0;
+  }
+
   function animateInk(time: number) {
     const s = flow.current;
     s.frame = null;
+    if (s.active) aim(s);
 
     const elapsed = s.lastTime ? Math.min((time - s.lastTime) / 16.67, 2) : 1;
     s.lastTime = time;
@@ -184,21 +206,11 @@ export function FooterWordmark() {
 
   function track(event: PointerEvent<SVGSVGElement>, snap: boolean) {
     if (event.pointerType === "touch") return;
-    const { left, top, width } = event.currentTarget.getBoundingClientRect();
-    if (!width) return;
-
-    const scale = VIEW_W / width;
     const s = flow.current;
-    s.targetX = (event.clientX - left) * scale;
-    s.targetY = (event.clientY - top) * scale;
+    s.pointerX = event.clientX;
+    s.pointerY = event.clientY;
     s.active = true;
-
-    if (snap && s.energy < 0.02) {
-      s.x = s.tailX = s.targetX;
-      s.y = s.tailY = s.targetY;
-      s.drag = 0;
-      s.lastTime = 0;
-    }
+    if (snap && s.energy < 0.02) s.snap = true;
     kick();
   }
 
@@ -209,6 +221,7 @@ export function FooterWordmark() {
 
   return (
     <svg
+      ref={svg}
       data-ui="landing-footer-wordmark" className="block w-full h-auto mt-[clamp(40px,5.5vw,88px)] overflow-hidden [user-select:none] [&_text]:font-sans [&_text]:text-[200px] [&_text]:font-semibold"
       viewBox="0 0 1200 128"
       aria-hidden="true"

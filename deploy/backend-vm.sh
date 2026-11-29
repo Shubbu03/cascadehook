@@ -25,7 +25,7 @@ operator_group=$(id -gn "$operator")
 backup="$operator_home/cascadehook-backups/$release"
 [[ -f "$root/deploy/.env" ]] || die 'Missing production deploy/.env.'
 exec 9>"$root/.backend-deploy.lock"
-flock -n 9 || die 'Another backend deployment is already running.'
+flock -n 9 || die 'Another backend deployment or the daily backup is running; try again in a minute.'
 printf '%s  %s\n' "$checksum" "$archive" | sha256sum --check --status || die 'Archive checksum mismatch.'
 
 stage=$(mktemp -d "$root/.backend-release.XXXXXXXX")

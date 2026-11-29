@@ -9,6 +9,12 @@ signatures, connect and verify its endpoint, enable it, publish an
 
 Using a coding agent? Follow the [AI setup guide](/docs/agents) after creating your project.
 
+Want to see a delivery before building a receiver? On the project Overview, select
+**Send a test delivery**. Cascadehook creates a temporary endpoint on the
+[webhook tester](/tools/webhook-tester), verifies it, and delivers one signed
+`cascadehook.test` event. The test endpoint stops working after 24 hours and
+doesn't count toward setup.
+
 ## 1. Create a project [#project]
 
 Create your Cascadehook account, name your organization, and create a project

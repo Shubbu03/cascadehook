@@ -1,13 +1,10 @@
 import type { FaqItem } from "@/components/marketing/faq-list";
-import { deliveryLimits, freeLimits } from "./limits";
-
-const monthlyEvents = freeLimits[0].value;
-const monthlyDeliveries = freeLimits[1].value;
+import { cheapestPaidPlan, defaultRetryHours, deliveryLimits, freePlan, monthlyDeliveries, monthlyPrice, pricingPath } from "./limits";
 
 export const homeTitle = "Cascadehook — Outbound Webhook Delivery Service";
 
 export const homeDescription =
-  "Outbound webhook delivery for SaaS and API teams. Publish an event once; Cascadehook signs it, retries failures for 72 hours, and logs every attempt.";
+  "Outbound webhook delivery for SaaS and API teams. Publish an event once; Cascadehook signs it, retries failures for up to 72 hours, and logs every attempt.";
 
 export const homeFaq: FaqItem[] = [
   {
@@ -28,11 +25,12 @@ export const homeFaq: FaqItem[] = [
   },
   {
     question: "How much does it cost?",
-    answer: `It's free during early access, with ${monthlyEvents} events and ${monthlyDeliveries} deliveries a month per organization. Email us if you need higher limits.`,
+    answer: `The free plan includes ${monthlyDeliveries(freePlan)} deliveries a month and needs no card. Paid plans start at ${monthlyPrice(cheapestPaidPlan)} a month for ${monthlyDeliveries(cheapestPaidPlan)} deliveries. Signing, retries, replay, and delivery history are included on every plan.`,
+    link: { href: pricingPath, label: "See pricing" },
   },
   {
     question: "What happens when an endpoint is down?",
-    answer: `Timeouts, network errors, and 408, 429, and 5xx responses are retried up to ${deliveryLimits.attempts} times over ${deliveryLimits.windowHours} hours with jittered backoff. If every attempt fails, the delivery is marked failed and you can replay it once the endpoint is back.`,
+    answer: `Timeouts, network errors, and 408, 429, and 5xx responses are retried up to ${deliveryLimits.attempts} times with jittered backoff, about ${defaultRetryHours} hours in all by default. You can change the delays for each project, within a ${deliveryLimits.windowHours}-hour window. If every attempt fails, the delivery is marked failed and you can replay it once the endpoint is back.`,
   },
   {
     question: "How do my customers verify a webhook?",
