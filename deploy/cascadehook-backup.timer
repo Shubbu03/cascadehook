@@ -1,0 +1,12 @@
+[Unit]
+Description=Back up the CascadeHook database every day
+
+[Timer]
+# A quiet hour for US traffic; adjust with systemctl edit if needed.
+OnCalendar=*-*-* 09:30:00 UTC
+RandomizedDelaySec=15min
+Persistent=true
+Unit=cascadehook-backup.service
+
+[Install]
+WantedBy=timers.target
