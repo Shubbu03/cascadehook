@@ -13,7 +13,7 @@ export default function Page() {
   return (
     <article className={prose}>
       <h1>Privacy policy</h1>
-      <p>Effective November 22, 2026. This policy describes how Cascadehook, independently operated from India, processes information while providing webhook delivery.</p>
+      <p>Effective November 29, 2026. This policy describes how Cascadehook, independently operated from India, processes information while providing webhook delivery.</p>
       <h2>Information we process</h2>
       <ul>
         <li>Account identifiers, authentication information supplied by Clerk, organization memberships, and profile details needed for account and invitation features.</li>

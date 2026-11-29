@@ -12,7 +12,7 @@ const pages = [
   { path: pricingPath, updated: "2026-11-24", priority: 0.8 },
   { path: "/support", updated: "2026-11-04", priority: 0.5 },
   { path: "/terms", updated: "2026-11-04", priority: 0.2 },
-  { path: "/privacy", updated: "2026-11-22", priority: 0.2 },
+  { path: "/privacy", updated: "2026-11-29", priority: 0.2 },
 ];
 
 // Documentation pages are listed in /docs/sitemap.xml, served by the docs app.
