@@ -31,25 +31,35 @@ function outcome(outageSeconds: number) {
   return retrySchedule.find((step) => step.offset >= outageSeconds)?.attempt ?? null;
 }
 
+const reachedAt = (head: number) => retrySchedule.filter((step) => step.position <= head + 0.0001).length;
+
 export function RetryTimeline() {
   const figure = useRef<HTMLElement>(null);
-  const inView = useInView(figure, 0.4);
+  const inView = useInView(figure, 0.3);
   const reduced = usePrefersReducedMotion();
   const [outage, setOutage] = useState(0);
+  // The resting playhead. While playing, the tick moves it by writing transforms directly, so React renders only
+  // when another attempt is reached instead of on every frame.
   const [position, setPosition] = useState(1);
+  const [live, setLive] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const frame = useRef(0);
   const started = useRef(false);
+  const playhead = useRef<HTMLSpanElement>(null);
+  const labelTrack = useRef<HTMLSpanElement>(null);
+  const label = useRef<HTMLSpanElement>(null);
+  const bar = useRef<HTMLSpanElement>(null);
 
   const success = outcome(outages[outage].seconds);
   const end = success ? retrySchedule[success - 1].position : 1;
   const head = Math.min(position, end);
-  const reached = retrySchedule.filter((step) => step.position <= head + 0.0001).length;
+  const reached = live ?? reachedAt(head);
 
   const play = useCallback((target: number) => {
     cancelAnimationFrame(frame.current);
     if (reduced) {
       setPosition(1);
+      setLive(null);
       setPlaying(false);
       return;
     }
@@ -58,9 +68,22 @@ export function RetryTimeline() {
     setPlaying(true);
     const tick = (now: number) => {
       const progress = Math.min(1, (now - start) / duration);
-      setPosition(target * progress);
-      if (progress < 1) frame.current = requestAnimationFrame(tick);
-      else setPlaying(false);
+      const at = target * progress;
+      if (playhead.current) playhead.current.style.transform = `translateX(${at * 100}%)`;
+      if (labelTrack.current) labelTrack.current.style.transform = `translateX(${at * 100}%)`;
+      if (bar.current) bar.current.style.transform = `scaleX(${at})`;
+      if (label.current) {
+        label.current.style.transform = `translateX(${-at * 100}%)`;
+        if (label.current.firstChild) label.current.firstChild.nodeValue = `+${clock(secondsAt(at))}`;
+      }
+      setLive(reachedAt(at));
+      if (progress < 1) {
+        frame.current = requestAnimationFrame(tick);
+        return;
+      }
+      setPosition(target);
+      setLive(null);
+      setPlaying(false);
     };
     frame.current = requestAnimationFrame(tick);
   }, [reduced]);
@@ -103,11 +126,20 @@ export function RetryTimeline() {
 
       <div className="relative mt-12 h-24 max-[53.125rem]:mt-6 max-[53.125rem]:h-auto">
         <span aria-hidden="true" className="absolute top-1/2 right-0 left-0 border-t border-dashed border-border max-[53.125rem]:hidden" />
-        <span aria-hidden="true" className={`absolute top-1/2 left-0 h-0.5 -translate-y-px ${success ? "bg-success/70" : "bg-danger/70"} max-[53.125rem]:hidden`} style={{ width: percent(head) }} />
-        <span aria-hidden="true" className="absolute -top-8 z-1 rounded-full bg-foreground px-2.5 py-1 font-mono text-[11px] whitespace-nowrap text-background tabular-nums max-[53.125rem]:hidden" style={{ left: percent(head), transform: `translateX(${-head * 100}%)` }}>
-          +{clock(secondsAt(head))}
+        <span ref={bar} aria-hidden="true" className={`absolute top-1/2 right-0 left-0 h-0.5 origin-left -translate-y-px ${success ? "bg-success/70" : "bg-danger/70"} max-[53.125rem]:hidden`} style={{ transform: `scaleX(${head})` }} />
+        {/* Full-width tracks moved with transforms only; each clip keeps its track from widening the page. */}
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 -right-px -left-px overflow-hidden max-[53.125rem]:hidden">
+          <span ref={playhead} className="absolute inset-y-0 right-px left-px" style={{ transform: `translateX(${head * 100}%)` }}>
+            <span className="absolute inset-y-0 left-0 w-px -translate-x-1/2 bg-foreground/50" />
+          </span>
         </span>
-        <span aria-hidden="true" className="absolute top-0 bottom-0 w-px -translate-x-1/2 bg-foreground/50 max-[53.125rem]:hidden" style={{ left: percent(head) }} />
+        <span aria-hidden="true" className="pointer-events-none absolute -top-8 -right-px bottom-full -left-px z-1 overflow-hidden max-[53.125rem]:hidden">
+          <span ref={labelTrack} className="absolute inset-y-0 right-px left-px" style={{ transform: `translateX(${head * 100}%)` }}>
+            <span ref={label} className="absolute top-0 left-0 rounded-full bg-foreground px-2.5 py-1 font-mono text-[11px] whitespace-nowrap text-background tabular-nums" style={{ transform: `translateX(${-head * 100}%)` }}>
+              {`+${clock(secondsAt(head))}`}
+            </span>
+          </span>
+        </span>
         <ol className="m-0 list-none p-0 max-[53.125rem]:ml-1 max-[53.125rem]:grid max-[53.125rem]:gap-4 max-[53.125rem]:border-l max-[53.125rem]:border-dashed max-[53.125rem]:border-border max-[53.125rem]:pl-5">
           {retrySchedule.map((step) => (
             <li key={step.attempt} style={{ left: percent(step.position) }}

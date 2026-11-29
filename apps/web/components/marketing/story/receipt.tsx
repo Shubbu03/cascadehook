@@ -20,7 +20,7 @@ function Total({ value, label, suffix = "", show }: { value: number; label: stri
 // The line's last node sits on this card's top edge, so the travelling event lands here.
 export function Receipt() {
   const card = useRef<HTMLDivElement>(null);
-  const inView = useInView(card, 0.3);
+  const inView = useInView(card, 0.25);
   const reduced = usePrefersReducedMotion();
   const show = inView || reduced;
 

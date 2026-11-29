@@ -26,7 +26,7 @@ function PlanTrips({ plan, show, index }: { plan: Plan; show: boolean; index: nu
 
 export function TripCost() {
   const strip = useRef<HTMLDivElement>(null);
-  const inView = useInView(strip, 0.35);
+  const inView = useInView(strip, 0.25);
   const reduced = usePrefersReducedMotion();
   const show = inView || reduced;
 

@@ -15,7 +15,9 @@ export function usePrefersReducedMotion() {
   return useSyncExternalStore(subscribeReduced, () => window.matchMedia(reducedQuery).matches, () => true);
 }
 
-export function useInView<T extends Element>(ref: RefObject<T | null>, threshold = 0.35) {
+// True once the element's top has risen `rise` of the way up the viewport. A viewport line rather than an
+// intersection ratio keeps the trigger point the same for tall cards and short viewports.
+export function useInView<T extends Element>(ref: RefObject<T | null>, rise = 0.35) {
   const [inView, setInView] = useState(false);
   useEffect(() => {
     const element = ref.current;
@@ -27,10 +29,10 @@ export function useInView<T extends Element>(ref: RefObject<T | null>, threshold
       if (!entry?.isIntersecting) return;
       setInView(true);
       observer.disconnect();
-    }, { threshold });
+    }, { rootMargin: `0px 0px -${Math.round(rise * 100)}% 0px` });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [ref, threshold]);
+  }, [ref, rise]);
   return inView;
 }
 

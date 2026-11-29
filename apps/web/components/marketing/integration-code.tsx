@@ -22,7 +22,7 @@ function CodeLine({ line, marked, delay }: { line: string; marked: boolean; dela
 export function IntegrationCode() {
   const id = useId();
   const card = useRef<HTMLDivElement>(null);
-  const inView = useInView(card, 0.5);
+  const inView = useInView(card, 0.3);
   const reduced = usePrefersReducedMotion();
   const [language, setLanguage] = useState<(typeof publicationExamples)[number]["id"]>("curl");
   const [phase, setPhase] = useState<Phase>("idle");

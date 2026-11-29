@@ -30,6 +30,7 @@ function findLength(ys: number[], lens: number[], target: number) {
 export function CascadeTrack({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
+  const layer = useRef<SVGSVGElement>(null);
   const base = useRef<SVGPathElement>(null);
   const fill = useRef<SVGPathElement>(null);
   const comet = useRef<SVGCircleElement>(null);
@@ -38,11 +39,12 @@ export function CascadeTrack({ children }: { children: ReactNode }) {
   useEffect(() => {
     const container = root.current;
     const canvas = svg.current;
+    const fillCanvas = layer.current;
     const basePath = base.current;
     const fillPath = fill.current;
     const cometDot = comet.current;
     const eventDot = dot.current;
-    if (!container || !canvas || !basePath || !fillPath || !cometDot || !eventDot) return;
+    if (!container || !canvas || !fillCanvas || !basePath || !fillPath || !cometDot || !eventDot) return;
 
     const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let nodes: TrackNode[] = [];
@@ -54,14 +56,28 @@ export function CascadeTrack({ children }: { children: ReactNode }) {
     let total = 0;
     let frame = 0;
     let cometFrame = 0;
+    // Layout is read only in measure() and the scroll/resize handlers, never inside the per-frame update.
+    let originTop = 0;
+    let scrollTop = window.scrollY;
+    let viewportHeight = window.innerHeight;
+    let drawn = -1;
+    const active: boolean[] = [];
 
+    // Interpolates between samples; snapping to the nearest one moved the event in 6px steps.
     const pointAt = (length: number) => {
-      const index = Math.min(lens.length - 1, Math.max(0, Math.round((length / (total || 1)) * (lens.length - 1))));
-      return { x: xs[index] ?? 0, y: ys[index] ?? 0 };
+      const last = lens.length - 1;
+      if (last < 1) return { x: xs[0] ?? 0, y: ys[0] ?? 0 };
+      const position = Math.min(last, Math.max(0, (length / (total || 1)) * last));
+      const index = Math.min(last - 1, Math.floor(position));
+      const t = position - index;
+      return { x: xs[index] + (xs[index + 1] - xs[index]) * t, y: ys[index] + (ys[index + 1] - ys[index]) * t };
     };
 
     const measure = () => {
       const box = container.getBoundingClientRect();
+      scrollTop = window.scrollY;
+      viewportHeight = window.innerHeight;
+      originTop = box.top + scrollTop;
       nodes = Array.from(container.querySelectorAll<HTMLElement>("[data-cascade-node]"))
         .filter((element) => element.getClientRects().length > 0)
         .map((element) => {
@@ -79,6 +95,9 @@ export function CascadeTrack({ children }: { children: ReactNode }) {
         });
 
       canvas.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+      fillCanvas.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+      drawn = -1;
+      active.length = 0;
       if (nodes.length < 2) {
         basePath.removeAttribute("d");
         fillPath.removeAttribute("d");
@@ -148,15 +167,21 @@ export function CascadeTrack({ children }: { children: ReactNode }) {
     const update = () => {
       if (!total) return;
       const reduced = reducedQuery.matches;
-      const box = container.getBoundingClientRect();
-      const length = reduced ? total : Math.min(total, Math.max(0, findLength(scrollYs, lens, window.innerHeight * viewportAnchor - box.top)));
+      const anchor = viewportHeight * viewportAnchor - (originTop - scrollTop);
+      const length = reduced ? total : Math.min(total, Math.max(0, findLength(scrollYs, lens, anchor)));
+      // Repaint the line only when it actually grows or shrinks by a visible amount.
+      if (Math.abs(length - drawn) < 0.5) return;
+      drawn = length;
       fillPath.style.strokeDashoffset = String(total - length);
       const point = pointAt(length);
-      eventDot.style.transform = `translate(${point.x}px, ${point.y}px)`;
+      eventDot.style.transform = `translate3d(${point.x}px, ${point.y}px, 0)`;
       eventDot.style.opacity = reduced ? "0" : "1";
       nodes.forEach((node, index) => {
         if (!node.section || node.start) return;
-        node.section.dataset.active = String(length >= nodeLengths[index] - 2);
+        const reached = length >= nodeLengths[index] - 2;
+        if (active[index] === reached) return;
+        active[index] = reached;
+        node.section.dataset.active = String(reached);
       });
     };
 
@@ -168,14 +193,28 @@ export function CascadeTrack({ children }: { children: ReactNode }) {
       });
     };
 
+    const onScroll = () => {
+      scrollTop = window.scrollY;
+      schedule();
+    };
+
+    const onResize = () => {
+      scrollTop = window.scrollY;
+      viewportHeight = window.innerHeight;
+      schedule();
+    };
+
     const relayout = () => {
       measure();
       update();
     };
 
-    // Reveal animations shift content while they run, so measure again once they settle.
+    // The start node sits inside the hero card, whose reveal transform moves it, so measure again once that
+    // reveal ends. Every other animation inside leaves the nodes where they are and must not trigger a re-measure.
     let settleFrame = 0;
-    const settle = () => {
+    const settle = (event: AnimationEvent) => {
+      if (event.animationName !== "landing-content-reveal") return;
+      if (!(event.target instanceof Element) || !event.target.querySelector("[data-cascade-node]")) return;
       if (settleFrame) return;
       settleFrame = requestAnimationFrame(() => {
         settleFrame = 0;
@@ -195,7 +234,7 @@ export function CascadeTrack({ children }: { children: ReactNode }) {
       const run = (now: number) => {
         const progress = Math.min(1, (now - started) / 1300);
         const eased = 1 - (1 - progress) ** 3;
-        const point = basePath.getPointAtLength(from + (to - from) * eased);
+        const point = pointAt(from + (to - from) * eased);
         cometDot.setAttribute("cx", String(point.x));
         cometDot.setAttribute("cy", String(point.y));
         cometDot.style.opacity = String(progress < 0.85 ? 1 : (1 - progress) / 0.15);
@@ -207,8 +246,8 @@ export function CascadeTrack({ children }: { children: ReactNode }) {
     relayout();
     const resizeObserver = new ResizeObserver(relayout);
     resizeObserver.observe(container);
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener(cascadePulseEvent, pulse);
     reducedQuery.addEventListener("change", relayout);
     container.addEventListener("animationend", settle);
@@ -219,8 +258,8 @@ export function CascadeTrack({ children }: { children: ReactNode }) {
       cancelAnimationFrame(settleFrame);
       resizeObserver.disconnect();
       container.removeEventListener("animationend", settle);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener(cascadePulseEvent, pulse);
       reducedQuery.removeEventListener("change", relayout);
     };
@@ -230,12 +269,15 @@ export function CascadeTrack({ children }: { children: ReactNode }) {
     <div ref={root} className="relative">
       <svg ref={svg} aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible">
         <path ref={base} fill="none" strokeWidth={1.5} className="stroke-border" />
+      </svg>
+      {/* Its own layer, so redrawing the line while scrolling doesn't repaint the page content around it. */}
+      <svg ref={layer} aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible will-change-transform">
         <path ref={fill} fill="none" strokeWidth={2} strokeLinecap="round" className="stroke-accent" />
         <circle ref={comet} r={5} className="fill-accent" style={{ opacity: 0 }} />
       </svg>
       {children}
       <div ref={dot} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 z-2 opacity-0 transition-opacity duration-300 will-change-transform">
-        <span className="absolute -top-1.5 -left-1.5 size-3 rounded-full bg-accent shadow-[0_0_0_6px_color-mix(in_srgb,var(--accent)_22%,transparent),0_0_22px_4px_color-mix(in_srgb,var(--accent)_35%,transparent)]" />
+        <span className="absolute -top-1.5 -left-1.5 size-3 rounded-full bg-accent shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_16%,transparent),0_0_8px_1px_color-mix(in_srgb,var(--accent)_20%,transparent)] after:absolute after:inset-0 after:rounded-full after:opacity-0 after:shadow-[0_0_0_8px_color-mix(in_srgb,var(--accent)_26%,transparent),0_0_30px_10px_color-mix(in_srgb,var(--accent)_55%,transparent)] after:content-[''] motion-safe:after:animate-event-glow" />
       </div>
     </div>
   );

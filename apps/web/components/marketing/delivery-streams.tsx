@@ -1,3 +1,5 @@
+import { OffscreenPausedSvg } from "./offscreen-paused-svg";
+
 const width = 1200;
 const drop = 18;
 const radius = 9;
@@ -24,7 +26,7 @@ const retryPoints = { keyPoints: "0;0.42;0.42;1", keyTimes: "0;0.3;0.62;1" };
 
 export function DeliveryStreams() {
   return (
-    <svg viewBox={`0 0 ${width} 112`} className="block h-auto w-full" aria-hidden="true" focusable="false">
+    <OffscreenPausedSvg viewBox={`0 0 ${width} 112`} className="block h-auto w-full" aria-hidden="true" focusable="false">
       {lines.map((line, index) => (
         <g key={index}>
           <path d={line.d} fill="none" strokeWidth={1} className="stroke-border" />
@@ -48,6 +50,6 @@ export function DeliveryStreams() {
           )}
         </g>
       ))}
-    </svg>
+    </OffscreenPausedSvg>
   );
 }

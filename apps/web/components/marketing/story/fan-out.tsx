@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { OffscreenPausedSvg } from "@/components/marketing/offscreen-paused-svg";
 import { storyEndpoints, storyEvent, type StoryEndpoint } from "@/features/marketing/story";
 
 export const storyCard =
@@ -30,7 +31,7 @@ export function FanOut({ caption, endpoints = storyEndpoints }: { caption: React
           <code className="mt-1.5 block text-[14px]">{storyEvent.type}</code>
           <code className="mt-1 block truncate text-muted text-[11px]">{storyEvent.id}</code>
         </div>
-        <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" style={{ height }} className="w-full overflow-visible max-[53.125rem]:hidden" aria-hidden="true">
+        <OffscreenPausedSvg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" style={{ height }} className="w-full overflow-visible max-[53.125rem]:hidden" aria-hidden="true">
           {endpoints.map((endpoint, index) => {
             const y = rowHeight / 2 + index * (rowHeight + rowGap);
             const d = `M0 ${centre} C${width * 0.55} ${centre} ${width * 0.45} ${y} ${width} ${y}`;
@@ -50,15 +51,15 @@ export function FanOut({ caption, endpoints = storyEndpoints }: { caption: React
               </g>
             );
           })}
-        </svg>
+        </OffscreenPausedSvg>
         <ul className="grid list-none gap-3 m-0 p-0 max-[53.125rem]:mt-3 max-[53.125rem]:ml-4 max-[53.125rem]:border-l max-[53.125rem]:border-dashed max-[53.125rem]:border-border max-[53.125rem]:pt-3 max-[53.125rem]:pl-4">
           {endpoints.map((endpoint, index) => {
             const delivered = endpoint.status < 300;
             return (
               <li key={endpoint.url} data-endpoint={`e${index}`}
                 className="grid h-16 cursor-default grid-cols-[7px_minmax(0,1fr)_auto] items-center gap-3.5 rounded-xl border border-solid border-border bg-surface px-4 transition-[border-color,transform] duration-200 hover:-translate-x-0.5 hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] max-[53.125rem]:h-auto max-[53.125rem]:py-3 max-[37.5rem]:gap-2.5 max-[37.5rem]:px-3 motion-reduce:hover:translate-x-0">
-                <span className={`size-1.75 rounded-full motion-safe:animate-endpoint-arrive ${delivered ? "bg-success text-success" : "bg-danger text-danger"}`}
-                  style={{ animationDelay: `${index * 0.22}s` }} aria-hidden="true" />
+                <span className={`relative size-1.75 rounded-full after:absolute after:inset-0 after:rounded-full after:opacity-0 after:shadow-[0_0_0_6px_color-mix(in_srgb,currentColor_28%,transparent)] after:content-[''] motion-safe:after:animate-endpoint-arrive ${delivered ? "bg-success text-success" : "bg-danger text-danger"}`}
+                  style={{ "--arrive-delay": `${index * 0.22}s` } as CSSProperties} aria-hidden="true" />
                 <span className="min-w-0">
                   <code className="block truncate text-[12px] max-[37.5rem]:text-[11px]">{endpoint.url}</code>
                   <span className="block text-muted text-[11px]">{endpoint.owner}</span>

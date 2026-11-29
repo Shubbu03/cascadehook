@@ -36,6 +36,15 @@ export function NavigationDropdown({
 
   useEffect(() => {
     const element = details.current;
+    // Scroll and resize can fire several times a frame; align at most once per frame, and only while open.
+    let frame = 0;
+    function schedule() {
+      if (frame || !element?.open) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        alignPanel();
+      });
+    }
     function outside(event: PointerEvent) {
       if (element?.open && !element.contains(event.target as Node)) {
         element.open = false;
@@ -50,13 +59,14 @@ export function NavigationDropdown({
     }
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape);
-    window.addEventListener("resize", alignPanel);
-    window.addEventListener("scroll", alignPanel, true);
+    window.addEventListener("resize", schedule, { passive: true });
+    window.addEventListener("scroll", schedule, { capture: true, passive: true });
     return () => {
+      cancelAnimationFrame(frame);
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", escape);
-      window.removeEventListener("resize", alignPanel);
-      window.removeEventListener("scroll", alignPanel, true);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("scroll", schedule, true);
     };
   }, [alignPanel]);
 
