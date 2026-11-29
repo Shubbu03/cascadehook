@@ -23,6 +23,7 @@ import { OverviewSetup } from "./overview-setup";
 import { setupEndpointsQuery } from "./queries";
 import { queryKeys } from "@/lib/query-keys";
 import { TestDeliveryCard } from "@/features/test-delivery/test-delivery-card";
+import { useTestDeliveryDismissed } from "@/features/test-delivery/dismissal";
 import { isTestEndpoint } from "@/features/test-delivery/identity";
 import { removeExpiredTestEndpoints } from "@/features/test-delivery/test-endpoint";
 import { inboxBaseURL } from "@/features/tools/webhook-tester/inbox-client";
@@ -42,7 +43,8 @@ export function ProjectOverview() {
   const items = endpoints.data?.pages.flatMap((page) => page.data) ?? [];
   // Setup progress tracks the user's own receivers; a test endpoint mustn't complete it.
   const receivers = items.filter((endpoint) => !isTestEndpoint(endpoint));
-  const offerTest = canManage && Boolean(inboxBaseURL) && availabilityKnown && !suspended &&
+  const testDismissed = useTestDeliveryDismissed(project.id);
+  const offerTest = !testDismissed && canManage && Boolean(inboxBaseURL) && availabilityKnown && !suspended &&
     !receivers.some((endpoint) => endpoint.enabled);
   const cleanedUp = useRef(false);
   const { data: endpointPages, refetch: refetchEndpoints } = endpoints;
