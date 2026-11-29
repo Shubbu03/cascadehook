@@ -8,10 +8,10 @@
     "limits": {
       "projects": 1,
       "members": 1,
-      "endpoints_per_project": 3,
+      "endpoints_per_project": 10,
       "active_api_keys_per_project": 5,
-      "monthly_events": 5000,
-      "monthly_deliveries": 5000,
+      "monthly_events": 10000,
+      "monthly_deliveries": 10000,
       "payload_bytes_per_project": 104857600
     }
   },
