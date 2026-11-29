@@ -36,27 +36,37 @@ func (api *api) localPrices(ctx context.Context, country string) map[string]bill
 	return prices
 }
 
-// founding is best effort: without it, pages show list prices and checkout charges list prices.
-func (api *api) founding(ctx context.Context) *billing.FoundingOffer {
+// foundingOffer reports the offer and whether its status is known. During a Dodo outage the
+// last fetched offer stands in, so a checkout never silently drops an open founding discount.
+func (api *api) foundingOffer(ctx context.Context) (*billing.FoundingOffer, bool) {
 	if api.billing == nil {
-		return nil
+		return nil, true
 	}
 	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
 	carried, err := api.db.CountFoundingCarried(ctx)
 	if err != nil {
 		api.logger.Warn("founding carry count unavailable", "error", err)
-		return nil
+		return nil, false
 	}
 	offer, err := api.billing.Founding(ctx, carried)
 	if err != nil {
-		api.logger.Warn("founding offer unavailable", "error", err)
-		return nil
+		if offer.Limit == 0 {
+			api.logger.Warn("founding offer unavailable", "error", err)
+			return nil, false
+		}
+		api.logger.Warn("founding offer refresh failed; using the last fetched offer", "error", err)
 	}
 	if !offer.Active {
-		return nil
+		return nil, true
 	}
-	return &offer
+	return &offer, true
+}
+
+// founding is best effort: without it, pages show list prices.
+func (api *api) founding(ctx context.Context) *billing.FoundingOffer {
+	offer, _ := api.foundingOffer(ctx)
+	return offer
 }
 
 func (api *api) billingOrganization(w http.ResponseWriter, r *http.Request, user accounts.User) (accounts.Organization, bool) {
@@ -157,6 +167,11 @@ func (api *api) billingCheckout(w http.ResponseWriter, r *http.Request, user acc
 		writeProblem(w, r, 422, "invalid_billing_plan")
 		return
 	}
+	offer, known := api.foundingOffer(r.Context())
+	if !known && api.billingConfig.FoundingEnabled() {
+		writeProblem(w, r, 503, "billing_unavailable")
+		return
+	}
 	record, created, err := api.db.ReserveBillingCheckout(r.Context(), user.ID, org.ID, product)
 	if err != nil {
 		api.billingProblem(w, r, err)
@@ -167,7 +182,7 @@ func (api *api) billingCheckout(w http.ResponseWriter, r *http.Request, user acc
 		return
 	}
 	code := ""
-	if offer := api.founding(r.Context()); offer != nil {
+	if offer != nil {
 		code = api.billingConfig.FoundingCode(body.Interval)
 	}
 	checkout, err := api.billing.Checkout(r.Context(), org.ID.String(), record.CheckoutID.String(), product, record.CustomerID, code)

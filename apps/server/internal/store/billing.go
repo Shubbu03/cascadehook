@@ -152,8 +152,34 @@ func (s *Store) BillingPortalCustomer(ctx context.Context, user, org uuid.UUID) 
 	return customer, tx.Commit(ctx)
 }
 
+// peekBilling reads the stored state without locks. current is false when the organization is gone,
+// the event was already applied, or a non-forced sync ran within the last minute (database time).
+func (s *Store) peekBilling(ctx context.Context, org uuid.UUID, eventID string, force bool) (BillingRecord, bool, error) {
+	tx, err := s.pool.BeginTx(ctx, pgx.TxOptions{AccessMode: pgx.ReadOnly})
+	if err != nil {
+		return BillingRecord{}, false, err
+	}
+	defer rollbackTransaction(tx)
+	var fresh, applied bool
+	err = tx.QueryRow(ctx, `SELECT coalesce((SELECT synced_at > clock_timestamp()-interval '1 minute' FROM organization_billing WHERE organization_id=o.id),false),
+ EXISTS(SELECT 1 FROM billing_webhook_receipts WHERE id=$2) FROM organizations o WHERE o.id=$1 AND o.deletion_requested_at IS NULL`, org, eventID).Scan(&fresh, &applied)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return BillingRecord{}, false, nil
+	}
+	if err != nil {
+		return BillingRecord{}, false, err
+	}
+	if (eventID != "" && applied) || (!force && fresh) {
+		return BillingRecord{}, false, nil
+	}
+	record, err := readBilling(ctx, tx, org)
+	return record, err == nil, err
+}
+
 // SyncBilling fetches authoritative provider state while serializing this tenant's transitions.
 // No event payload can choose a price, customer, tenant, or reset the usage counters.
+// Provider calls happen before the organization lock: publishes and workers share that lock,
+// so a slow provider must not stall deliveries.
 func (s *Store) SyncBilling(ctx context.Context, org uuid.UUID, subscriptionID, eventID string, provider BillingProvider, force bool) error {
 	if !force {
 		result, err := s.pool.Exec(ctx, `UPDATE organization_billing SET sync_attempt_at=clock_timestamp() WHERE organization_id=$1
@@ -165,6 +191,34 @@ func (s *Store) SyncBilling(ctx context.Context, org uuid.UUID, subscriptionID, 
 			return nil
 		}
 	}
+	before, current, err := s.peekBilling(ctx, org, eventID, force)
+	if err != nil || !current {
+		return err
+	}
+	if subscriptionID == "" {
+		subscriptionID = before.SubscriptionID
+	}
+	if subscriptionID == "" {
+		return nil
+	}
+	sub, err := provider.Subscription(ctx, subscriptionID)
+	if err != nil {
+		return err
+	}
+	plan, interval, err := provider.ValidateSubscription(sub)
+	if err != nil {
+		return err
+	}
+	if sub.Metadata["cascadehook_organization"] != org.String() {
+		return fmt.Errorf("%w: subscription belongs to another organization", billing.ErrMismatch)
+	}
+	confirmedPaid := false
+	if before.SubscriptionID != sub.ID && (sub.Status == "active" || sub.Status == "cancelled") {
+		if confirmedPaid, err = provider.ConfirmPaidPeriod(ctx, sub); err != nil {
+			return err
+		}
+	}
+
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return err
@@ -191,27 +245,11 @@ func (s *Store) SyncBilling(ctx context.Context, org uuid.UUID, subscriptionID, 
 	if err != nil {
 		return err
 	}
-	if !force && record.SyncedAt != nil && time.Since(*record.SyncedAt) < time.Minute {
-		return nil
-	}
-	if subscriptionID == "" {
-		subscriptionID = record.SubscriptionID
-	}
-	if subscriptionID == "" {
-		return nil
-	}
-	sub, err := provider.Subscription(ctx, subscriptionID)
-	if err != nil {
-		return err
-	}
-	plan, interval, err := provider.ValidateSubscription(sub)
-	if err != nil {
-		return err
-	}
-	if sub.Metadata["cascadehook_organization"] != org.String() {
-		return fmt.Errorf("%w: subscription belongs to another organization", billing.ErrMismatch)
-	}
 	binding := record.SubscriptionID != sub.ID
+	if binding != (before.SubscriptionID != sub.ID) {
+		// Another sync bound or replaced the subscription meanwhile; a retry reads the new state.
+		return errors.New("billing state changed during sync")
+	}
 	if binding {
 		var historical bool
 		if err = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM billing_subscriptions WHERE subscription_id=$1 AND organization_id=$2)`, sub.ID, org).Scan(&historical); err != nil {
@@ -237,14 +275,8 @@ func (s *Store) SyncBilling(ctx context.Context, org uuid.UUID, subscriptionID, 
 	if binding && sub.Status != "active" && sub.Status != "cancelled" {
 		return nil
 	}
-	if binding {
-		paid, err := provider.ConfirmPaidPeriod(ctx, sub)
-		if err != nil {
-			return err
-		}
-		if !paid {
-			return billing.ErrPaymentPending
-		}
+	if binding && !confirmedPaid {
+		return billing.ErrPaymentPending
 	}
 	paid := record.PaidThrough
 	if binding {
