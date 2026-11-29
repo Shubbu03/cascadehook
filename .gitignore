@@ -38,3 +38,6 @@ server-files.tar.gz
 plan.md
 video/
 assets/
+
+# Local marketing and GTM notes; never commit.
+.agents/
