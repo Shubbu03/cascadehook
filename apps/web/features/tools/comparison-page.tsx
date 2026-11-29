@@ -38,7 +38,7 @@ export function ComparisonPage() {
   return (
     <div>
       <JsonLd data={structuredData} />
-      <header className="max-w-185">
+      <header className="mx-auto w-full max-w-185">
         <nav aria-label="Breadcrumb" className="text-[13px] leading-[1.6]">
           <Link href="/tools" className="text-muted underline decoration-input-border underline-offset-[3px] hover:text-foreground hover:decoration-current">Tools</Link>
           <span className="text-muted" aria-hidden="true"> / </span>
@@ -95,7 +95,7 @@ export function ComparisonPage() {
         <p className="mt-3 text-muted text-[12px] leading-[1.6]">Checked against each provider&apos;s documentation on {comparisonChecked}.</p>
       </section>
 
-      <section aria-labelledby="notes-heading" className="mt-12 max-w-185">
+      <section aria-labelledby="notes-heading" className="mx-auto mt-12 w-full max-w-185">
         <h2 id="notes-heading" className="text-[19px] font-medium tracking-[-.015em]">What the differences mean</h2>
         <ul className="mt-3 pl-5.5 [list-style:disc] [&_li]:mt-1.5 [&_li]:text-muted [&_li]:text-[14px] [&_li]:leading-[1.75]">
           {comparisonNotes.map((note) => <li key={note}>{note}</li>)}

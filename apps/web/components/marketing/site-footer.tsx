@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Brand } from "@/components/brand";
 import { DocsLink } from "@/components/docs-link";
+import { competitorPath, competitors } from "@/features/marketing/compare/competitors";
 import { supportEmail } from "@/lib/support";
 import { DeliveryStreams } from "./delivery-streams";
 import { FooterWordmark } from "./footer-wordmark";
@@ -19,7 +20,6 @@ const groups: { title: string; items: Item[] }[] = [
     items: [
       { label: "How it works", href: "/#how-it-works" },
       { label: "Pricing", href: "/pricing" },
-      { label: "Compare", href: "/compare" },
       { label: "Sign in", href: "/login" },
     ],
   },
@@ -44,6 +44,13 @@ const groups: { title: string; items: Item[] }[] = [
       { label: "Slack verifier", href: "/tools/slack-request-signature-verifier" },
       { label: "Signature schemes compared", href: "/tools/webhook-signature-comparison" },
       { label: "All tools", href: "/tools" },
+    ],
+  },
+  {
+    title: "Compare",
+    items: [
+      ...competitors.map((competitor) => ({ label: competitor.linkLabel, href: competitorPath(competitor) })),
+      { label: "All comparisons", href: "/compare" },
     ],
   },
   {
@@ -72,19 +79,21 @@ function FooterLink({ item }: { item: Item }): ReactNode {
 export function SiteFooter() {
   return (
     <footer className="overflow-hidden border-t border-solid border-border">
-      <div className={`${container} grid grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] gap-x-10 gap-y-12 pt-24 max-[68.75rem]:grid-cols-4 max-[53.125rem]:pt-18 max-[37.5rem]:grid-cols-2 max-[37.5rem]:gap-x-6 max-[37.5rem]:pt-14`}>
-        <div className="min-w-0 max-[68.75rem]:col-span-4 max-[37.5rem]:col-span-2">
+      <div className={`${container} flex justify-between gap-x-16 gap-y-12 pt-24 max-[80rem]:flex-col max-[53.125rem]:pt-18 max-[37.5rem]:pt-14`}>
+        <div className="min-w-0 shrink-0">
           <span className="block w-fit zoom-[1.35] max-[37.5rem]:zoom-[1.15]"><Brand href={null} /></span>
           <p className="mt-5 max-w-70 text-muted text-[14px] leading-[1.7]">Outbound webhooks, taken care of. Signed, retried, and on the record.</p>
         </div>
-        {groups.map((group) => (
-          <nav key={group.title} aria-label={group.title} className="min-w-0">
-            <p className="font-mono text-[11px] tracking-[0.14em] text-muted/80 uppercase">{group.title}</p>
-            <ul className="mt-4 mb-0 grid list-none gap-1 p-0">
-              {group.items.map((item) => <li key={item.label}><FooterLink item={item} /></li>)}
-            </ul>
-          </nav>
-        ))}
+        <div className="grid grid-cols-[repeat(5,max-content)] gap-x-[clamp(32px,3.5vw,64px)] gap-y-12 max-[80rem]:justify-between max-[56rem]:grid-cols-3 max-[56rem]:justify-normal max-[37.5rem]:grid-cols-2 max-[37.5rem]:gap-x-6">
+          {groups.map((group) => (
+            <nav key={group.title} aria-label={group.title} className="min-w-0">
+              <p className="font-mono text-[11px] tracking-[0.14em] text-muted/80 uppercase">{group.title}</p>
+              <ul className="mt-4 mb-0 grid list-none gap-1 p-0">
+                {group.items.map((item) => <li key={item.label}><FooterLink item={item} /></li>)}
+              </ul>
+            </nav>
+          ))}
+        </div>
       </div>
 
       <div className="relative mt-20 max-[37.5rem]:mt-14">
