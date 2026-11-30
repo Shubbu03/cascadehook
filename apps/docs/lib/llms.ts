@@ -42,7 +42,8 @@ Every link below is a Markdown page. Any docs page also returns Markdown when yo
 - [Pricing](${siteURL}/pricing): ${pricing}. Every plan includes signing, retries, and replay. Free needs no card, and there are no overage charges.
 - [Cascadehook compared](${siteURL}/compare.md): Cascadehook vs Svix, Hookdeck Outpost, Convoy, Hook0, Webhook Admin, and building webhook delivery yourself.
 - [Free webhook tools](${siteURL}/tools.md): A live webhook tester, plus browser-based signature verifiers for Standard Webhooks, Stripe, GitHub, Shopify, and Slack.
-- [Webhook signature schemes compared](${siteURL}/tools/webhook-signature-comparison.md): Headers, signed message, key handling, timestamp tolerance, and retry policy for each provider.
+- [Service status](https://status.cascadehook.com): Live uptime and incident history for the website, delivery API, docs, and webhook tester.
+- [Webhook signature schemes compared](${siteURL}/tools/webhook-signature-comparison.md): How 19 webhook senders sign requests and retry failures: headers, signed message, algorithm, timestamp tolerance, retries, and deadlines.
 
 ## Documentation
 `;

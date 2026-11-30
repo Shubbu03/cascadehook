@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 // so absolute URLs for both apps resolve here even in local development.
 export const siteURL = "https://cascadehook.com";
 export const siteName = "Cascadehook";
+export const statusURL = "https://status.cascadehook.com";
 
 // Pages that set their own openGraph lose the inherited file-based image from
 // app/opengraph-image.tsx, so they reference it directly.

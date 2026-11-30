@@ -5,6 +5,7 @@ import { DocsLink } from "@/components/docs-link";
 import { JsonLd } from "@/components/json-ld";
 import { breadcrumbList, pageMetadata, siteName, siteURL } from "@/lib/site";
 import { supportEmail } from "@/lib/support";
+import { freePlanLine } from "../limits";
 import { competitorLabel, competitorPath, competitors } from "./competitors";
 import { compareDescription, compareDisclosure, compareIntro, compareMetaTitle, comparePath, compareTitle, compareTrademark, compareUpdated } from "./content";
 
@@ -74,7 +75,7 @@ export function TrySection() {
   return (
     <section aria-labelledby="try-heading" className={`mt-12 ${column} rounded-[14px] border border-solid border-border bg-surface p-6 max-[37.5rem]:p-5`}>
       <h2 id="try-heading" className={heading}>Try {siteName}</h2>
-      <p className="mt-2 text-muted text-[14px] leading-[1.8]">Create a project, verify an endpoint, and publish your first event. The free plan needs no card.</p>
+      <p className="mt-2 text-muted text-[14px] leading-[1.8]">Create a project, verify an endpoint, and publish your first event. {freePlanLine}</p>
       <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
         <Link href="/login" className="inline-flex min-h-11 items-center gap-2 text-[14px] font-medium text-accent hover:underline hover:underline-offset-4">
           Get started <ArrowRightIcon size={16} aria-hidden="true" />

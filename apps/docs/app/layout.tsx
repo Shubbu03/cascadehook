@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { RootProvider } from "fumadocs-ui/provider/next";
+import { AcquisitionTracker } from "@/components/acquisition-tracker";
 import { ThemeTransitionProvider } from "@/components/theme-transition-provider";
 import { siteName, siteURL } from "@/lib/site";
 import "./globals.css";
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <RootProvider theme={{ attribute: "class", defaultTheme: "system", storageKey: "cascadehook-docs-theme", hotKey: false }}>
           <ThemeTransitionProvider>{children}</ThemeTransitionProvider>
         </RootProvider>
+        <AcquisitionTracker />
       </body>
     </html>
   );

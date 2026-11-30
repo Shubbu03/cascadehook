@@ -32,4 +32,6 @@ export function planSummary(plan: Plan) {
   return `${monthlyDeliveries(plan)} deliveries a month, ${projects}, ${plan.retention_days}-day history`;
 }
 
+export const freePlanLine = `The free plan includes ${monthlyDeliveries(freePlan)} deliveries a month and needs no card.`;
+
 export const pricingPath = "/pricing";

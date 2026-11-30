@@ -216,6 +216,7 @@ export async function apiRequest<T>(
   getToken: GetToken,
   options: Pick<XiorRequestConfig, "method" | "data" | "params" | "signal"> & {
     idempotencyKey?: string;
+    headers?: Record<string, string>;
   } = {},
 ): Promise<T> {
   if (!process.env.NEXT_PUBLIC_API_BASE_URL) {
@@ -236,13 +237,14 @@ export async function apiRequest<T>(
   }
   if (!token) throw new ApiError("Please sign in again to continue.", 401);
 
-  const { idempotencyKey, ...requestOptions } = options;
+  const { idempotencyKey, headers, ...requestOptions } = options;
   try {
     options.signal?.throwIfAborted();
     const response = await api.request<T>({
       ...requestOptions,
       url: path,
       headers: {
+        ...headers,
         Authorization: "Bearer " + token,
         ...(typeof options.data === "string"
           ? { "Content-Type": "application/json" }

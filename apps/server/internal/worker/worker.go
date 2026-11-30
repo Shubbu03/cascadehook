@@ -13,6 +13,7 @@ import (
 
 	"cascadehook/internal/deliveries"
 	"cascadehook/internal/delivery"
+	"cascadehook/internal/heartbeat"
 	"cascadehook/internal/signing"
 	"cascadehook/internal/telemetry"
 )
@@ -31,6 +32,7 @@ type Options struct {
 	PollInterval, ShutdownTimeout                       time.Duration
 	Concurrency, DestinationConcurrency, ClaimBatchSize int
 	Metrics                                             *telemetry.Worker
+	Heartbeat                                           *heartbeat.Monitor
 }
 
 const queueOperationTimeout = 5 * time.Second
@@ -129,7 +131,9 @@ func (p *pool) dispatch(ctx context.Context) error {
 	fill := true
 	for ctx.Err() == nil {
 		if fill {
-			p.fill(ctx)
+			if p.fill(ctx) {
+				p.options.Heartbeat.Mark()
+			}
 			fill = false
 		}
 		select {
@@ -155,8 +159,8 @@ func (p *pool) dispatch(ctx context.Context) error {
 }
 
 // fill claims batches until the pool is full, the queue has no more due work,
-// or a claim fails.
-func (p *pool) fill(ctx context.Context) {
+// or a claim fails. It reports false only when a claim failed.
+func (p *pool) fill(ctx context.Context) bool {
 	options := p.options
 	for p.inFlight < options.Concurrency && ctx.Err() == nil {
 		excluded := make([]uuid.UUID, 0, len(p.active))
@@ -175,7 +179,7 @@ func (p *pool) fill(ctx context.Context) {
 			if ctx.Err() == nil {
 				p.logger.Warn("delivery claim failed", "error", err)
 			}
-			return
+			return false
 		}
 		options.Metrics.Claimed(len(jobs))
 		for _, job := range jobs {
@@ -189,9 +193,10 @@ func (p *pool) fill(ctx context.Context) {
 			p.start(job)
 		}
 		if len(jobs) < limit {
-			return
+			return true
 		}
 	}
+	return true
 }
 
 // release returns a claimed job whose destination is already at its limit.

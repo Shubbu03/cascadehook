@@ -10,9 +10,9 @@ const pages = [
   { path: "", updated: "2026-11-29", priority: 1 },
   { path: comparePath, updated: compareUpdated, priority: 0.8 },
   { path: pricingPath, updated: "2026-11-26", priority: 0.8 },
-  { path: "/support", updated: "2026-11-04", priority: 0.5 },
-  { path: "/terms", updated: "2026-11-04", priority: 0.2 },
-  { path: "/privacy", updated: "2026-11-29", priority: 0.2 },
+  { path: "/support", updated: "2026-11-30", priority: 0.5 },
+  { path: "/terms", updated: "2026-11-30", priority: 0.2 },
+  { path: "/privacy", updated: "2026-11-30", priority: 0.2 },
   { path: "/refunds", updated: "2026-11-23", priority: 0.2 },
 ];
 

@@ -50,8 +50,8 @@ export const references = [
   {
     href: "/tools/webhook-signature-comparison",
     title: "Webhook signature schemes compared",
-    description: "Headers, signed message, key handling, timestamp tolerance, and retry policy for Standard Webhooks, Stripe, GitHub, Shopify, Slack, and Cascadehook.",
-    updated: "2026-11-07",
+    description: "How 19 webhook senders sign and retry: Stripe, GitHub, Shopify, Slack, Twilio, PayPal, Paddle, Square, Zoom, Discord, Svix, and more. Headers, signed message, algorithm, timestamp tolerance, retries, and deadlines.",
+    updated: "2026-11-30",
   },
 ] as const;
 

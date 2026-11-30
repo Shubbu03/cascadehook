@@ -2,7 +2,7 @@ import { siteURL } from "@/lib/site";
 import { supportEmail } from "@/lib/support";
 import { homeFaq } from "./home-content";
 import { plans } from "@/lib/plans";
-import { deliveryLimits, monthlyPrice, planSummary, pricingPath, retryJitterPercent } from "./limits";
+import { deliveryLimits, freePlanLine, monthlyPrice, planSummary, pricingPath, retryJitterPercent } from "./limits";
 import { retrySchedule } from "./story";
 
 // Markdown counterpart of components/marketing/landing-page.tsx. Limits mirror
@@ -40,7 +40,7 @@ Send webhooks to your customers without building the delivery infrastructure. Si
 
 ## Pricing
 
-Every plan includes Standard Webhooks signing, retries, replay, and delivery history. The free plan needs no card.
+Every plan includes Standard Webhooks signing, retries, replay, and delivery history. ${freePlanLine}
 
 ${plans.map((plan) => `- ${plan.name}, ${monthlyPrice(plan)} a month: ${planSummary(plan)}`).join("\n")}
 - Every plan: ${deliveryLimits.attempts} attempts per delivery within a ${deliveryLimits.windowHours}-hour window, and event payloads up to ${deliveryLimits.payloadKiB} KiB

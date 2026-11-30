@@ -17,3 +17,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Reserve custom CSS for global base rules, custom keyframes, view transitions, and browser or third-party selectors that cannot reasonably live in JSX.
 - Preserve responsive behavior, visible keyboard focus, forced colors, and reduced motion when migrating styles.
 - Do not open a browser or GUI preview to verify changes. Run non-browser checks and ask the user to verify the UI manually.
+
+## Public pages and search
+
+- When you add or materially change a public page, add it to or update its date in `app/sitemap.ts`, and link it from a page search engines already crawl often (the footer, `/tools`, or `/compare`) in the same change.
+- After the deploy, run `bun run seo:indexnow` from the repo root.
+- State the free allowance as a number (`freePlanLine` in `features/marketing/limits.ts`), never just "free".

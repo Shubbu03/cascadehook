@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { acquisitionCookie, isAcquisitionSource } from "@/features/marketing/acquisition";
 import { ApiError, apiRequest } from "@/lib/api";
 import { requireSession } from "@/lib/server/session";
 import type { Organization } from "@/features/workspace/types";
@@ -34,10 +36,13 @@ export async function createOrganization(
   }
   if (setup.step !== "organization") redirect(setupPath(setup));
 
+  // A header, not a body field, so an API that predates it still accepts the request.
+  const source = (await cookies()).get(acquisitionCookie)?.value;
   try {
     await apiRequest<Organization>("/v1/organizations", getToken, {
       method: "POST",
       data: { name },
+      headers: isAcquisitionSource(source) ? { "Acquisition-Source": source } : undefined,
     });
   } catch (error) {
     return {

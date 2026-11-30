@@ -4,7 +4,7 @@ import { JsonLd } from "@/components/json-ld";
 import { breadcrumbList, pageMetadata, siteName, siteURL } from "@/lib/site";
 import { references } from "./catalog";
 import { ProductCallout } from "./tool-page-parts";
-import { comparisonChecked, comparisonNotes, comparisonPath, comparisonRows, comparisonSummary } from "./comparison";
+import { comparisonNotes, comparisonPath, comparisonRows, comparisonSummary } from "./comparison";
 
 const reference = references.find((item) => item.href === comparisonPath)!;
 
@@ -52,9 +52,9 @@ export function ComparisonPage() {
       <section aria-labelledby="signing-heading" className="mt-10">
         <h2 id="signing-heading" className="text-[19px] font-medium tracking-[-.015em]">How each request is signed</h2>
         <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-labelledby="signing-heading">
-          <table className={`${comparisonTable} min-[37.5rem]:min-w-240`}>
+          <table className={`${comparisonTable} min-[37.5rem]:min-w-270`}>
             <thead>
-              <tr><th scope="col">Scheme</th><th scope="col">Headers</th><th scope="col">Signed message</th><th scope="col">Encoding</th><th scope="col">Key</th><th scope="col">Timestamp tolerance</th></tr>
+              <tr><th scope="col">Scheme</th><th scope="col">Headers</th><th scope="col">Signed message</th><th scope="col">Algorithm</th><th scope="col">Encoding</th><th scope="col">Key</th><th scope="col">Timestamp tolerance</th></tr>
             </thead>
             <tbody>
               {comparisonRows.map((row) => (
@@ -64,6 +64,7 @@ export function ComparisonPage() {
                   </th>
                   <td data-label="Headers">{row.headers.map((header, index) => <span key={header}>{index > 0 && ", "}<code>{header}</code></span>)}</td>
                   <td data-label="Signed message"><code>{row.message}</code></td>
+                  <td data-label="Algorithm">{row.algorithm}</td>
                   <td data-label="Encoding">{row.encoding}</td>
                   <td data-label="Key">{row.key}</td>
                   <td data-label="Timestamp tolerance">{row.tolerance}</td>
@@ -87,13 +88,13 @@ export function ComparisonPage() {
                   <th scope="row" className="font-medium">{row.name}</th>
                   <td data-label="Automatic retries">{row.retries}</td>
                   <td data-label="Response deadline">{row.deadline}</td>
-                  <td data-label="Source"><a href={row.source.href} className={textLink} target="_blank" rel="noopener noreferrer">{row.source.label}</a></td>
+                  <td data-label="Source"><a href={row.source.href} className={textLink} target="_blank" rel="noopener noreferrer">{row.source.label}</a><span className="block text-[12px]">Checked {row.checked}</span></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-muted text-[12px] leading-[1.6]">Checked against each provider&apos;s documentation on {comparisonChecked}.</p>
+        <p className="mt-3 text-muted text-[12px] leading-[1.6]">Each row was checked against the provider&apos;s documentation on the date shown. &ldquo;Not stated&rdquo; means the cited documentation doesn&apos;t say.</p>
       </section>
 
       <section aria-labelledby="notes-heading" className="mx-auto mt-12 w-full max-w-185">

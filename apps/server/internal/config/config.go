@@ -14,6 +14,7 @@ import (
 	"cascadehook/internal/billing"
 	"cascadehook/internal/clerk"
 	"cascadehook/internal/deliveries"
+	"cascadehook/internal/heartbeat"
 	"cascadehook/internal/limits"
 	"cascadehook/internal/mailoutbox"
 	"cascadehook/internal/retention"
@@ -53,6 +54,7 @@ type WorkerConfig struct {
 	Metrics                telemetry.Config
 	Email                  mailoutbox.Config
 	ClerkBackend           clerk.Config
+	HeartbeatURL           heartbeat.URL
 }
 
 type JanitorConfig struct {
@@ -248,6 +250,13 @@ func LoadWorker() (WorkerConfig, error) {
 	cfg.Metrics, err = metricsConfig()
 	if err != nil {
 		return WorkerConfig{}, err
+	}
+	// Optional, and empty means off, because Compose passes unset variables as empty.
+	if value := os.Getenv("HEARTBEAT_URL"); value != "" {
+		cfg.HeartbeatURL, err = heartbeat.ParseURL(value)
+		if err != nil {
+			return WorkerConfig{}, err
+		}
 	}
 	return cfg, nil
 }

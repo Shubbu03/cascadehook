@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { AcquisitionTracker } from "@/components/acquisition-tracker";
 import { ThemeProvider } from "@/components/theme-provider";
 import { siteName, siteURL } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
@@ -55,6 +56,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <ThemeProvider>{children}</ThemeProvider>
+        <AcquisitionTracker />
       </body>
     </html>
   );

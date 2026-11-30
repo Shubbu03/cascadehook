@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Brand } from "@/components/brand";
 import { DocsLink } from "@/components/docs-link";
 import { competitorPath, competitors } from "@/features/marketing/compare/competitors";
+import { statusURL } from "@/lib/site";
 import { supportEmail } from "@/lib/support";
 import { DeliveryStreams } from "./delivery-streams";
 import { FooterWordmark } from "./footer-wordmark";
@@ -58,6 +59,7 @@ const groups: { title: string; items: Item[] }[] = [
     title: "Company",
     items: [
       { label: "Support", href: "/support" },
+      { label: "Status", href: statusURL, external: true },
       { label: "Email us", href: `mailto:${supportEmail}`, external: true },
       { label: "Refunds", href: "/refunds" },
     ],

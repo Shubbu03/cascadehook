@@ -133,7 +133,7 @@ func scanOrganization(row pgx.Row, organization *accounts.Organization) error {
 	)
 }
 
-func (s *Store) CreateOrganization(ctx context.Context, userID uuid.UUID, name string) (accounts.Organization, error) {
+func (s *Store) CreateOrganization(ctx context.Context, userID uuid.UUID, name, acquisitionSource string) (accounts.Organization, error) {
 	name, err := accounts.NormalizeName(name)
 	if err != nil {
 		return accounts.Organization{}, err
@@ -157,8 +157,8 @@ func (s *Store) CreateOrganization(ctx context.Context, userID uuid.UUID, name s
 		return accounts.Organization{}, err
 	}
 	organization := accounts.Organization{ID: id, Name: name, Role: accounts.Owner}
-	err = tx.QueryRow(ctx, `INSERT INTO organizations (id, name) VALUES ($1, $2)
-		RETURNING created_at, updated_at`, id, name).Scan(&organization.CreatedAt, &organization.UpdatedAt)
+	err = tx.QueryRow(ctx, `INSERT INTO organizations (id, name, acquisition_source) VALUES ($1, $2, NULLIF($3, ''))
+		RETURNING created_at, updated_at`, id, name, acquisitionSource).Scan(&organization.CreatedAt, &organization.UpdatedAt)
 	if err != nil {
 		return accounts.Organization{}, fmt.Errorf("create organization: %w", err)
 	}
