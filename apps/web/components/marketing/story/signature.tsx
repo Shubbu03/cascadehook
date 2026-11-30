@@ -83,8 +83,11 @@ export function Signature() {
             <span className={`rounded-[3px] transition-colors duration-150 ${covers("body") ? lit : "text-muted"}`}><Body tamper={tamper} /></span>
           </code>
         </div>
+        <div className="hidden border-t border-dashed border-border px-4 py-1 max-[37.5rem]:block">
+          <Link href="/tools/webhook-signature-verifier" className={textLink}>Try the signature verifier <ArrowUpRightIcon size={13} aria-hidden="true" /></Link>
+        </div>
       </figure>
-      <figure className={`flex flex-col ${storyCard}`}>
+      <figure className={`flex flex-col max-[37.5rem]:hidden ${storyCard}`}>
         <figcaption className={cardHeader}>
           <span>How it checks the request</span>
           <span className="font-mono text-[11px]">HMAC-SHA256</span>

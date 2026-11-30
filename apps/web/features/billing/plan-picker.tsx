@@ -53,9 +53,9 @@ export function PlanPicker() {
 
       {founding && (
         <div className="mb-5 flex justify-center">
-          <p role="status" className="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-full border border-solid border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] bg-accent-subtle px-5 py-2 text-center text-[13px] motion-safe:animate-row-in">
+          <p role="status" className="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-full border border-solid border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] bg-accent-subtle px-5 py-2 text-center text-[13px] motion-safe:animate-row-in max-[37.5rem]:flex-col max-[37.5rem]:rounded-2xl max-[37.5rem]:py-3">
             <span className="font-medium text-accent">Founding customers: {founding.percent}% off {foundingTerm(founding)}</span>
-            <span aria-hidden="true" className="text-muted">·</span>
+            <span aria-hidden="true" className="text-muted max-[37.5rem]:hidden">·</span>
             <span className="text-muted">Applied automatically at checkout</span>
           </p>
         </div>

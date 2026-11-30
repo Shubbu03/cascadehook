@@ -96,7 +96,7 @@ export function IntegrationCode() {
         ))}</code></pre>
       </div>
       <div className="border-t border-t-border" aria-live="polite">
-        <div className="flex min-h-10 items-center flex-wrap pt-4 text-muted text-[12px] gap-x-3 gap-y-1 px-5 max-[37.5rem]:px-3.75">
+        <div className="flex min-h-10 items-center flex-wrap pt-4 text-muted text-[12px] gap-x-3 gap-y-1 px-5 max-[37.5rem]:px-3.75 max-[37.5rem]:pb-4">
           {shown ? (
             <>
               <span key={sends} className="inline-block font-mono text-[11px] text-success motion-safe:animate-status-pop">202 Accepted</span>
@@ -110,7 +110,7 @@ export function IntegrationCode() {
             <span>Press Send to publish this event.</span>
           )}
         </div>
-        <pre key={sends} className={`pt-3! pb-5! transition-opacity duration-300 ${shown ? "" : "opacity-35"}`}><code>
+        <pre key={sends} className={`pt-3! pb-5! transition-opacity duration-300 max-[37.5rem]:hidden ${shown ? "" : "opacity-35"}`}><code>
           {response.map((line, index) => (
             <span key={index} style={{ animationDelay: `${index * 70}ms` }}
               className={`block ${shown && sends > 0 ? "motion-safe:animate-code-line" : ""} ${line.includes("delivery_count") ? "-mx-2 rounded-[5px] bg-accent-subtle px-2 text-foreground" : ""}`}>

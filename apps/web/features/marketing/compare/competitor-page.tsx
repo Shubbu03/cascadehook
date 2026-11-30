@@ -56,7 +56,7 @@ export function CompetitorPage({ competitor }: { competitor: Competitor }) {
       <section aria-labelledby="table-heading" className="mx-auto mt-10 max-w-245">
         <h2 id="table-heading" className={heading}>At a glance</h2>
         <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-labelledby="table-heading">
-          <table className={`${comparisonTable} min-w-180!`}>
+          <table className={`${comparisonTable} min-[37.5rem]:min-w-180`}>
             <thead>
               <tr>
                 <th scope="col"><span className="sr-only">Feature</span></th>
@@ -68,8 +68,8 @@ export function CompetitorPage({ competitor }: { competitor: Competitor }) {
               {competitor.rows.map((row) => (
                 <tr key={row.label}>
                   <th scope="row" className="font-medium">{row.label}</th>
-                  <td className={row.ahead ? "font-medium text-foreground!" : undefined}>{row.ours}</td>
-                  <td>{row.theirs}</td>
+                  <td data-label={siteName} className={row.ahead ? "font-medium text-foreground!" : undefined}>{row.ours}</td>
+                  <td data-label={competitor.name}>{row.theirs}</td>
                 </tr>
               ))}
             </tbody>
