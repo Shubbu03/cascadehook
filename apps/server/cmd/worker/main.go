@@ -9,6 +9,7 @@ import (
 	"cascadehook/internal/clerk"
 	"cascadehook/internal/config"
 	"cascadehook/internal/delivery"
+	"cascadehook/internal/heartbeat"
 	"cascadehook/internal/mailoutbox"
 	"cascadehook/internal/notifications"
 	"cascadehook/internal/process"
@@ -91,6 +92,12 @@ func run() error {
 			defer stopMaintenance()
 			maintenanceDone := make(chan struct{})
 			emailDone := make(chan struct{})
+			heartbeatDone := make(chan struct{})
+			beat := heartbeat.New(cfg.HeartbeatURL)
+			go func() {
+				defer close(heartbeatDone)
+				beat.Run(maintenanceCtx, logger)
+			}()
 			go func() {
 				defer close(emailDone)
 				mailoutbox.Run(maintenanceCtx, cfg.Email, db, identity, emailCipher, logger)
@@ -108,6 +115,7 @@ func run() error {
 					DestinationConcurrency: cfg.DestinationConcurrency,
 					ClaimBatchSize:         cfg.ClaimBatchSize,
 					Metrics:                workerMetrics,
+					Heartbeat:              beat,
 				},
 				db,
 				outbound,
@@ -117,6 +125,7 @@ func run() error {
 			stopMaintenance()
 			<-maintenanceDone
 			<-emailDone
+			<-heartbeatDone
 			return err
 		},
 	)

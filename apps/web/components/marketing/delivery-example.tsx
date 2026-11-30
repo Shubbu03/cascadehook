@@ -2,7 +2,7 @@ import { storyAttempts, storyDelivery, storyEvent } from "@/features/marketing/s
 
 export function DeliveryExample() {
   return (
-    <figure className="relative min-w-0 rounded-2xl bg-surface p-6.5 border border-solid border-border max-[68.75rem]:p-5.5 max-[53.125rem]:w-full max-[53.125rem]:max-w-145 max-[53.125rem]:justify-self-center max-[37.5rem]:rounded-xl max-[37.5rem]:py-4.5 max-[37.5rem]:px-4" data-motion="reveal">
+    <figure className="relative min-w-0 rounded-2xl bg-surface p-6.5 border border-solid border-border max-[68.75rem]:p-5.5 max-[53.125rem]:w-full max-[53.125rem]:max-w-145 max-[53.125rem]:justify-self-center max-[37.5rem]:hidden" data-motion="reveal">
       <figcaption className="flex items-center justify-between flex-wrap pb-5.5 text-muted text-[11px] gap-3 [&_code]:text-foreground [&_code]:text-[11px] [&_code]:wrap-anywhere [&_code_span]:text-muted [&_code_span]:mx-1.25">
         <code>{storyEvent.type} <span aria-hidden="true">→</span> {storyDelivery.path}</code>
         <span>Example delivery</span>

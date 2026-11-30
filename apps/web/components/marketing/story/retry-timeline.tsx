@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { CaretDownIcon } from "@phosphor-icons/react";
+import { type CSSProperties, useCallback, useEffect, useId, useRef, useState } from "react";
 import { deliveryLimits, retryJitterPercent } from "@/features/marketing/limits";
 import { retryHorizonLabel, retrySchedule } from "@/features/marketing/story";
 import { storyCard } from "./fan-out";
@@ -43,6 +44,8 @@ export function RetryTimeline() {
   const [position, setPosition] = useState(1);
   const [live, setLive] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const rulesId = useId();
   const frame = useRef(0);
   const started = useRef(false);
   const playhead = useRef<HTMLSpanElement>(null);
@@ -114,7 +117,7 @@ export function RetryTimeline() {
     <figure ref={figure} className={`p-7 max-[53.125rem]:p-5.5 max-[37.5rem]:p-4 ${storyCard}`} data-motion="reveal">
       <figcaption>
         <div className="flex flex-wrap items-center gap-2 text-[12px]" role="group" aria-label="How long the endpoint is down">
-          <span className="mr-1 text-muted">If the endpoint is down for</span>
+          <span className="mr-1 text-muted max-[37.5rem]:basis-full">If the endpoint is down for</span>
           {outages.map((option, index) => (
             <button key={option.label} type="button" aria-pressed={outage === index} onClick={() => choose(index)}
               className="min-h-9 rounded-full border border-solid border-border px-3.5 font-mono text-[11px] text-muted transition-[background-color,color,transform] duration-150 hover:text-foreground active:scale-[0.95] aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background pointer-coarse:min-h-11">
@@ -142,8 +145,8 @@ export function RetryTimeline() {
         </span>
         <ol className="m-0 list-none p-0 max-[53.125rem]:ml-1 max-[53.125rem]:grid max-[53.125rem]:gap-4 max-[53.125rem]:border-l max-[53.125rem]:border-dashed max-[53.125rem]:border-border max-[53.125rem]:pl-5">
           {retrySchedule.map((step) => (
-            <li key={step.attempt} style={{ left: percent(step.position) }}
-              className={`min-[53.125rem]:absolute min-[53.125rem]:top-0 min-[53.125rem]:flex min-[53.125rem]:h-full min-[53.125rem]:-translate-x-1/2 min-[53.125rem]:flex-col min-[53.125rem]:items-center min-[53.125rem]:justify-between max-[53.125rem]:relative max-[53.125rem]:grid max-[53.125rem]:grid-cols-[auto_minmax(0,1fr)_auto] max-[53.125rem]:items-center max-[53.125rem]:gap-3 ${step.attempt > reached ? "text-muted" : ""}`}>
+            <li key={step.attempt} style={{ "--step-left": percent(step.position) } as CSSProperties}
+              className={`min-[53.125rem]:absolute min-[53.125rem]:top-0 min-[53.125rem]:left-(--step-left) min-[53.125rem]:flex min-[53.125rem]:h-full min-[53.125rem]:-translate-x-1/2 min-[53.125rem]:flex-col min-[53.125rem]:items-center min-[53.125rem]:justify-between max-[53.125rem]:relative max-[53.125rem]:grid max-[53.125rem]:grid-cols-[auto_minmax(0,1fr)_auto] max-[53.125rem]:items-center max-[53.125rem]:gap-3 ${step.attempt > reached ? "text-muted" : ""}`}>
               <span className="font-mono text-[11px] max-[53.125rem]:order-2">#{step.attempt}</span>
               <span aria-hidden="true" key={step.attempt <= reached ? "on" : "off"}
                 className={`size-3 rounded-full border border-solid transition-colors max-[53.125rem]:order-1 max-[53.125rem]:-ml-[26.5px] ${tone(step.attempt)} ${step.attempt <= reached ? "motion-safe:animate-status-pop" : ""}`} />
@@ -167,13 +170,19 @@ export function RetryTimeline() {
           <><span className="text-danger">All {retrySchedule.length} attempts failed.</span> The delivery is marked failed, and you can replay it once the endpoint is back.</>
         )}
       </p>
-      <p className="mt-1 text-muted text-[12px]">Default schedule. Each wait varies by ±{retryJitterPercent}% so retries from many deliveries don&apos;t arrive at once.</p>
+      <button type="button" aria-expanded={rulesOpen} aria-controls={rulesId} onClick={() => setRulesOpen((open) => !open)}
+        className="mt-4 hidden min-h-11 items-center gap-2 text-[12px] text-accent max-[37.5rem]:inline-flex">
+        Retry rules <CaretDownIcon size={12} aria-hidden="true" className={`transition-transform duration-200 motion-reduce:transition-none ${rulesOpen ? "rotate-180" : ""}`} />
+      </button>
+      <div id={rulesId} className={rulesOpen ? undefined : "max-[37.5rem]:hidden"}>
+        <p className="mt-1 text-muted text-[12px]">Default schedule. Each wait varies by ±{retryJitterPercent}% so retries from many deliveries don&apos;t arrive at once.</p>
 
-      <dl className="mt-6 grid grid-cols-3 gap-6 border-t border-dashed border-border pt-5 text-[12px] leading-[1.7] max-[53.125rem]:grid-cols-[minmax(0,1fr)] max-[53.125rem]:gap-4 [&_dt]:font-medium [&_dd]:mt-1 [&_dd]:text-muted">
-        <div><dt>Retried</dt><dd>Timeouts, network errors, and 408, 429, and 5xx responses.</dd></div>
-        <div><dt>Not retried</dt><dd>Redirects and other 4xx responses. The delivery fails right away, and you can replay it.</dd></div>
-        <div><dt>Retry-After</dt><dd>Respected when an endpoint sends it, up to the {deliveryLimits.windowHours}-hour cutoff.</dd></div>
-      </dl>
+        <dl className="mt-6 grid grid-cols-3 gap-6 border-t border-dashed border-border pt-5 text-[12px] leading-[1.7] max-[53.125rem]:grid-cols-[minmax(0,1fr)] max-[53.125rem]:gap-4 [&_dt]:font-medium [&_dd]:mt-1 [&_dd]:text-muted">
+          <div><dt>Retried</dt><dd>Timeouts, network errors, and 408, 429, and 5xx responses.</dd></div>
+          <div><dt>Not retried</dt><dd>Redirects and other 4xx responses. The delivery fails right away, and you can replay it.</dd></div>
+          <div><dt>Retry-After</dt><dd>Respected when an endpoint sends it, up to the {deliveryLimits.windowHours}-hour cutoff.</dd></div>
+        </dl>
+      </div>
     </figure>
   );
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { siteName, siteURL } from "@/lib/site";
 import { tools } from "./catalog";
+import { freePlanLine } from "@/features/marketing/limits";
 
 export const prose = "max-w-185 [&_h3]:text-[15px] [&_h3]:font-medium [&_h3:not(:first-child)]:mt-5 [&_p]:mt-1.5 [&_p]:text-muted [&_p]:text-[14px] [&_p]:leading-[1.8] [&_p:first-child]:mt-0 [&_ol]:mt-3 [&_ol]:pl-5.5 [&_ol]:[list-style:decimal] [&_ul]:mt-3 [&_ul]:pl-5.5 [&_ul]:[list-style:disc] [&_li]:mt-1.5 [&_li]:text-muted [&_li]:text-[14px] [&_li]:leading-[1.75] [&_code]:font-mono [&_code]:text-[12.5px] [&_code]:text-foreground";
 export const textLink = "text-foreground underline underline-offset-[3px]";
@@ -61,7 +62,7 @@ export function ProductCallout({ standardWebhooks = false }: { standardWebhooks?
       <div className="max-w-150">
         <h2 id="product-callout-heading" className="text-[17px] font-medium tracking-[-.015em]">Sending webhooks from your own app?</h2>
         <p className="mt-1.5 text-muted text-[14px] leading-[1.75]">
-          {siteName} signs every delivery {standardWebhooks ? "with this exact scheme" : "with Standard Webhooks"}, retries failures for up to 72 hours, and keeps every attempt for replay. There&apos;s a free plan, and no card is required.
+          {siteName} signs every delivery {standardWebhooks ? "with this exact scheme" : "with Standard Webhooks"}, retries failures for up to 72 hours, and keeps every attempt for replay. {freePlanLine}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-1">

@@ -118,6 +118,7 @@ services:
       WORKER_DESTINATION_CONCURRENCY: ${WORKER_DESTINATION_CONCURRENCY:-2}
       WORKER_CLAIM_BATCH_SIZE: ${WORKER_CLAIM_BATCH_SIZE:-4}
       WORKER_POLL_INTERVAL: 1s
+      HEARTBEAT_URL: ${HEARTBEAT_URL:-}
     depends_on:
       migrate:
         condition: service_completed_successfully

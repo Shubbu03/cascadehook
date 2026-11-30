@@ -1,4 +1,5 @@
 import { siteName, siteURL } from "@/lib/site";
+import { freePlanLine } from "../limits";
 import { supportEmail } from "@/lib/support";
 import {
   chooseThemTitle, type Competitor, competitorLabel, competitorPath, competitors, competitorTrademark, switchingTitle, tableFootnote,
@@ -6,7 +7,7 @@ import {
 import { compareDisclosure, compareIntro, compareTitle, compareTrademark } from "./content";
 
 const cell = (text: string) => text.replace(/\|/g, "\\|");
-const tryLine = `[Create a project](${siteURL}/login) or read the [quickstart](${siteURL}/docs/quickstart.md). The free plan needs no card.`;
+const tryLine = `[Create a project](${siteURL}/login) or read the [quickstart](${siteURL}/docs/quickstart.md). ${freePlanLine}`;
 
 export function compareMarkdown() {
   return [

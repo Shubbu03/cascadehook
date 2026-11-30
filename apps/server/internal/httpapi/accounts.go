@@ -51,7 +51,8 @@ func (api *api) organizationCollection(w http.ResponseWriter, r *http.Request, u
 		if !ok {
 			return
 		}
-		organization, err := api.db.CreateOrganization(r.Context(), user.ID, name)
+		source := accounts.AcquisitionSource(r.Header.Get("Acquisition-Source"))
+		organization, err := api.db.CreateOrganization(r.Context(), user.ID, name, source)
 		if err != nil {
 			api.accountProblem(w, r, err)
 			return

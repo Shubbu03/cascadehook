@@ -1,3 +1,4 @@
+import { freePlanLine } from "@/features/marketing/limits";
 import { toMarkdown } from "@/lib/markdown";
 import { siteName, siteURL } from "@/lib/site";
 import { references, tools } from "./catalog";
@@ -24,7 +25,7 @@ export function verifierMarkdown(content: VerifierContent) {
     `- [Webhook signature schemes compared](${siteURL}/tools/webhook-signature-comparison.md)`
       + `\n- [All webhook tools](${siteURL}/tools.md)`
       + `\n- [${siteName}](${siteURL}/index.md) sends webhooks signed with Standard Webhooks, retries failures for up to 72 hours, and keeps every attempt for replay.`
-      + `\n- [How Cascadehook compares](${siteURL}/compare.md) with Svix, Hookdeck Outpost, Convoy, and building it yourself.`,
+      + `\n- [How Cascadehook compares](${siteURL}/compare.md) with Svix, Hookdeck Outpost, Convoy, Hook0, Webhook Admin, and building it yourself.`,
     content.trademark
       ? `${content.trademark.name} is a trademark of ${content.trademark.owner.replace(/\.$/, "")}. ${siteName} isn't affiliated with or endorsed by ${content.trademark.name}.`
       : "",
@@ -40,7 +41,7 @@ export function toolsIndexMarkdown() {
     "## Reference",
     references.map((reference) => `- [${reference.title}](${siteURL}${reference.href}.md): ${reference.description}`).join("\n"),
     "## Sending webhooks from your own app?",
-    `[${siteName}](${siteURL}/index.md) signs every delivery with Standard Webhooks, retries failures for up to 72 hours, and keeps every attempt for replay. There's a free plan, and no card is required. See [how it compares](${siteURL}/compare.md) with Svix, Hookdeck Outpost, Convoy, and building it yourself.`,
+    `[${siteName}](${siteURL}/index.md) signs every delivery with Standard Webhooks, retries failures for up to 72 hours, and keeps every attempt for replay. ${freePlanLine} See [how it compares](${siteURL}/compare.md) with Svix, Hookdeck Outpost, Convoy, Hook0, Webhook Admin, and building it yourself.`,
   ].join("\n\n");
 }
 
@@ -60,6 +61,6 @@ export function webhookTesterMarkdown(content: WebhookTesterContent) {
     "## Related",
     tools.filter((tool) => tool.href !== content.path).map((tool) => `- [${tool.title}](${siteURL}${tool.href}.md)`).join("\n")
       + `\n- [${siteName}](${siteURL}/index.md) sends webhooks signed with Standard Webhooks, retries failures for up to 72 hours, and keeps every attempt for replay.`
-      + `\n- [How Cascadehook compares](${siteURL}/compare.md) with Svix, Hookdeck Outpost, Convoy, and building it yourself.`,
+      + `\n- [How Cascadehook compares](${siteURL}/compare.md) with Svix, Hookdeck Outpost, Convoy, Hook0, Webhook Admin, and building it yourself.`,
   ].join("\n\n");
 }
