@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import { prose } from "@/components/styles";
+import { pageMetadata } from "@/lib/site";
 import { supportEmail } from "@/lib/support";
-export const metadata: Metadata = { title: "Refunds and cancellation" };
+
+export const metadata: Metadata = pageMetadata({
+  path: "/refunds",
+  title: "Refunds and cancellation",
+  description: "Cascadehook refunds: a full refund within seven days of your first purchase, and how to cancel future renewals.",
+});
 export default function Page() {
   return (
     <article className={prose}>

@@ -7,12 +7,13 @@ import { siteURL } from "@/lib/site";
 
 // Bump these when the page's content changes.
 const pages = [
-  { path: "", updated: "2026-11-24", priority: 1 },
+  { path: "", updated: "2026-11-29", priority: 1 },
   { path: comparePath, updated: compareUpdated, priority: 0.8 },
-  { path: pricingPath, updated: "2026-11-24", priority: 0.8 },
+  { path: pricingPath, updated: "2026-11-26", priority: 0.8 },
   { path: "/support", updated: "2026-11-04", priority: 0.5 },
   { path: "/terms", updated: "2026-11-04", priority: 0.2 },
   { path: "/privacy", updated: "2026-11-29", priority: 0.2 },
+  { path: "/refunds", updated: "2026-11-23", priority: 0.2 },
 ];
 
 // Documentation pages are listed in /docs/sitemap.xml, served by the docs app.

@@ -1,4 +1,5 @@
 import { llms } from "fumadocs-core/source";
+import plans from "../../server/internal/billing/plans.json";
 import { markdownPath } from "./markdown";
 import { siteURL } from "./site";
 import { source } from "./source";
@@ -19,6 +20,14 @@ export const docsLlms = llms(source, {
   },
 });
 
+// AI answers repeat whatever pricing they last read, so derive it from the billing catalog.
+const pricing = plans
+  .map((plan) => {
+    const projects = plan.limits.projects === 1 ? "1 project" : `${plan.limits.projects} projects`;
+    return `${plan.name} $${plan.monthly_cents / 100}/month: ${plan.limits.monthly_deliveries.toLocaleString("en-US")} deliveries, ${projects}, ${plan.retention_days}-day history`;
+  })
+  .join("; ");
+
 // /llms.txt is served by this Worker for the whole origin, so it also lists the
 // web app's Markdown pages. Those paths are owned by apps/web (app/md).
 const header = `# Cascadehook
@@ -30,7 +39,8 @@ Every link below is a Markdown page. Any docs page also returns Markdown when yo
 ## Product
 
 - [Cascadehook overview](${siteURL}/index.md): What Cascadehook does, how delivery and retries work, its limits, and how to start.
-- [Cascadehook compared](${siteURL}/compare.md): Cascadehook vs Svix, Hookdeck Outpost, Convoy, and building webhook delivery yourself.
+- [Pricing](${siteURL}/pricing): ${pricing}. Every plan includes signing, retries, and replay. Free needs no card, and there are no overage charges.
+- [Cascadehook compared](${siteURL}/compare.md): Cascadehook vs Svix, Hookdeck Outpost, Convoy, Hook0, Webhook Admin, and building webhook delivery yourself.
 - [Free webhook tools](${siteURL}/tools.md): A live webhook tester, plus browser-based signature verifiers for Standard Webhooks, Stripe, GitHub, Shopify, and Slack.
 - [Webhook signature schemes compared](${siteURL}/tools/webhook-signature-comparison.md): Headers, signed message, key handling, timestamp tolerance, and retry policy for each provider.
 

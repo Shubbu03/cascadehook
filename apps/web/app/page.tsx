@@ -3,6 +3,7 @@ import { JsonLd } from "@/components/json-ld";
 import { faqStructuredData } from "@/components/marketing/faq-list";
 import { LandingPage } from "@/components/marketing/landing-page";
 import { homeDescription, homeFaq, homeTitle } from "@/features/marketing/home-content";
+import { plans } from "@/lib/plans";
 import { pageMetadata, siteName, siteURL } from "@/lib/site";
 import { supportEmail } from "@/lib/support";
 
@@ -47,8 +48,13 @@ const structuredData = {
       description: homeDescription,
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Web",
-      // The terms state the service is currently available without a paid subscription.
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      offers: {
+        "@type": "AggregateOffer",
+        priceCurrency: "USD",
+        lowPrice: String(Math.min(...plans.map((plan) => plan.monthly_cents)) / 100),
+        highPrice: String(Math.max(...plans.map((plan) => plan.monthly_cents)) / 100),
+        offerCount: plans.length,
+      },
       publisher: { "@id": organizationID },
     },
     faqStructuredData(homeFaq),
