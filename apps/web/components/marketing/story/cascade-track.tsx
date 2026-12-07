@@ -25,6 +25,56 @@ function findLength(ys: number[], lens: number[], target: number) {
   return lens[low] + ((target - ys[low]) / span) * (lens[high] - lens[low]);
 }
 
+type Point = { x: number; y: number };
+
+// Segments per bezier when flattening; keeps the polyline within a fraction of a pixel of the drawn curve.
+const curveSteps = 24;
+
+function cubicTo(points: Point[], c1: Point, c2: Point, end: Point) {
+  const start = points[points.length - 1];
+  for (let step = 1; step <= curveSteps; step++) {
+    const t = step / curveSteps;
+    const u = 1 - t;
+    const a = u * u * u;
+    const b = 3 * u * u * t;
+    const c = 3 * u * t * t;
+    const e = t * t * t;
+    points.push({ x: a * start.x + b * c1.x + c * c2.x + e * end.x, y: a * start.y + b * c1.y + c * c2.y + e * end.y });
+  }
+}
+
+// Samples the polyline every `spacing` px of length. getPointAtLength walks the whole path on every call, so
+// sampling a page-long track with it cost hundreds of milliseconds per layout on desktop.
+function sampleEvenly(points: Point[], total: number, spacing: number) {
+  const cumulative = [0];
+  for (let index = 1; index < points.length; index++) {
+    const from = points[index - 1];
+    const to = points[index];
+    cumulative.push(cumulative[index - 1] + Math.hypot(to.x - from.x, to.y - from.y));
+  }
+  // Scale to the browser's own length so the dash offset still lines up with the drawn path.
+  const scale = total / (cumulative[cumulative.length - 1] || 1);
+  const steps = Math.max(2, Math.ceil(total / spacing));
+  const xs: number[] = [];
+  const ys: number[] = [];
+  const lens: number[] = [];
+  let segment = 1;
+  for (let step = 0; step <= steps; step++) {
+    const length = (total * step) / steps;
+    const target = length / scale;
+    while (segment < points.length - 1 && cumulative[segment] < target) segment++;
+    const span = cumulative[segment] - cumulative[segment - 1] || 1;
+    const t = Math.min(1, Math.max(0, (target - cumulative[segment - 1]) / span));
+    const from = points[segment - 1];
+    const to = points[segment];
+    lens.push(length);
+    xs.push(from.x + (to.x - from.x) * t);
+    // The path only moves down or sideways, so y never decreases.
+    ys.push(Math.max(from.y + (to.y - from.y) * t, ys[ys.length - 1] ?? -Infinity));
+  }
+  return { xs, ys, lens };
+}
+
 // Draws one line through every [data-cascade-node] inside, stepping sideways between sections the way the
 // logo's bars step down, and moves the published event along it with the scroll position.
 export function CascadeTrack({ children }: { children: ReactNode }) {
@@ -106,13 +156,22 @@ export function CascadeTrack({ children }: { children: ReactNode }) {
       }
 
       let d = `M${nodes[0].x} ${nodes[0].y}`;
+      const points: Point[] = [{ x: nodes[0].x, y: nodes[0].y }];
+      const lineTo = (x: number, y: number) => {
+        d += ` L${x} ${y}`;
+        points.push({ x, y });
+      };
+      const curveTo = (x1: number, y1: number, x2: number, y2: number, x: number, y: number) => {
+        d += ` C${x1} ${y1} ${x2} ${y2} ${x} ${y}`;
+        cubicTo(points, { x: x1, y: y1 }, { x: x2, y: y2 }, { x, y });
+      };
       const crossings: [number, number][] = [];
       for (let index = 0; index < nodes.length - 1; index++) {
         const from = nodes[index];
         const to = nodes[index + 1];
         const dx = to.x - from.x;
         if (Math.abs(dx) < 1) {
-          d += ` L${to.x} ${to.y}`;
+          lineTo(to.x, to.y);
           continue;
         }
         // A rounded step: turn out of the column, run level through the gap between sections, and curve
@@ -125,30 +184,18 @@ export function CascadeTrack({ children }: { children: ReactNode }) {
         const leave = run - ryOut;
         const turnOut = from.x + direction * rx;
         const turnIn = to.x - direction * rx;
-        d += ` L${from.x} ${leave}`;
-        d += ` C${from.x} ${leave + kappa * ryOut} ${turnOut - direction * kappa * rx} ${run} ${turnOut} ${run}`;
-        d += ` L${turnIn} ${run}`;
-        d += ` C${turnIn + direction * kappa * rx} ${run} ${to.x} ${run + ryIn - kappa * ryIn} ${to.x} ${run + ryIn}`;
-        if (run + ryIn < to.y) d += ` L${to.x} ${to.y}`;
+        lineTo(from.x, leave);
+        curveTo(from.x, leave + kappa * ryOut, turnOut - direction * kappa * rx, run, turnOut, run);
+        lineTo(turnIn, run);
+        curveTo(turnIn + direction * kappa * rx, run, to.x, run + ryIn - kappa * ryIn, to.x, run + ryIn);
+        if (run + ryIn < to.y) lineTo(to.x, to.y);
         crossings.push([leave, run + ryIn]);
       }
       basePath.setAttribute("d", d);
       fillPath.setAttribute("d", d);
       total = basePath.getTotalLength();
       fillPath.style.strokeDasharray = `${total} ${total}`;
-
-      const steps = Math.max(2, Math.ceil(total / 6));
-      ys = [];
-      xs = [];
-      lens = [];
-      for (let step = 0; step <= steps; step++) {
-        const length = (total * step) / steps;
-        const point = basePath.getPointAtLength(length);
-        lens.push(length);
-        xs.push(point.x);
-        // The path only moves down or sideways, so y never decreases.
-        ys.push(Math.max(point.y, ys[ys.length - 1] ?? point.y));
-      }
+      ({ xs, ys, lens } = sampleEvenly(points, total, 6));
       // Level runs have no vertical extent, so spread each whole crossing over the scroll distance it spans.
       // Otherwise the event would jump across the page in a single frame.
       scrollYs = ys.slice();
