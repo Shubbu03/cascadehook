@@ -92,6 +92,7 @@ export const slackContent: VerifierContent = {
   path: "/tools/slack-request-signature-verifier",
   title: "Slack request signature verifier",
   metaTitle: "Slack Request Signature Verifier (X-Slack-Signature)",
+  signatureHeader: "X-Slack-Signature",
   description:
     "Free Slack request signature checker. Paste X-Slack-Signature, the timestamp, secret, and raw body to see why verification fails. Runs in your browser.",
   intro: "Check an X-Slack-Signature header for slash commands, interactivity, and Events API requests, and see why verification fails. Nothing you paste leaves your browser.",
@@ -134,6 +135,7 @@ export const slackContent: VerifierContent = {
   snippets,
   howItWorks: (
     <>
+      <h3>What the X-Slack-Signature header contains</h3>
       <p>Slack signs each request with your app&apos;s signing secret and sends two headers:</p>
       <ul>
         <li><code>X-Slack-Request-Timestamp</code>: when the request was sent, in Unix seconds.</li>

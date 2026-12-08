@@ -43,7 +43,8 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob: https://img.clerk.com",
   "font-src 'self'",
   // Clerk development instances send SDK telemetry to clerk-telemetry.com.
-  ["connect-src 'self'", apiOrigin, inboxOrigin, inboxSocketOrigin, clerkOrigin, "https://clerk-telemetry.com", cloudflareInsightsOrigin, isDev && "ws:"],
+  // The Discord webhook tester posts from the browser straight to discord.com.
+  ["connect-src 'self'", apiOrigin, inboxOrigin, inboxSocketOrigin, clerkOrigin, "https://clerk-telemetry.com", cloudflareInsightsOrigin, "https://discord.com", isDev && "ws:"],
   `frame-src ${turnstileOrigin}`,
   "worker-src 'self' blob:",
   "object-src 'none'",

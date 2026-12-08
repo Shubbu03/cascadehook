@@ -22,7 +22,7 @@ export function toolApplication({ name, path, description }: { name: string; pat
   };
 }
 
-export function ToolHeader({ title, intro }: { title: string; intro: ReactNode }) {
+export function ToolHeader({ title, intro, header }: { title: string; intro: ReactNode; header?: string }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
       <div className="min-w-0">
@@ -31,7 +31,10 @@ export function ToolHeader({ title, intro }: { title: string; intro: ReactNode }
           <span className="text-muted" aria-hidden="true"> / </span>
           <span className="text-accent">Free tool</span>
         </nav>
-        <h1 className="mt-2 text-[clamp(30px,3.6vw,42px)] font-medium leading-[1.15] tracking-[-.04em]">{title}</h1>
+        <h1 className="mt-2 text-[clamp(30px,3.6vw,42px)] font-medium leading-[1.15] tracking-[-.04em]">
+          {title}
+          {header && <span className="mt-2 block font-mono text-[15px] font-normal leading-[1.5] tracking-normal text-muted">{header}</span>}
+        </h1>
       </div>
       <p className="max-w-120 text-muted text-[14px] leading-[1.7]">{intro}</p>
     </header>

@@ -7,6 +7,7 @@
     "---Resources---", "plans", "support", "agents", "troubleshooting",
     "---Free tools---",
     "external:[Webhook tester](https://cascadehook.com/tools/webhook-tester)",
+    "external:[Discord webhook tester](https://cascadehook.com/tools/discord-webhook-tester)",
     "external:[Signature verifier](https://cascadehook.com/tools/webhook-signature-verifier)",
     "external:[Stripe verifier](https://cascadehook.com/tools/stripe-webhook-signature-verifier)",
     "external:[GitHub verifier](https://cascadehook.com/tools/github-webhook-signature-verifier)",

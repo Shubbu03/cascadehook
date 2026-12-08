@@ -13,6 +13,8 @@ export type VerifierContent = {
   path: string;
   title: string;
   metaTitle: string;
+  // The header developers search for; shown under the H1 and named in the reference.
+  signatureHeader: string;
   description: string;
   intro: ReactNode;
   failures: ReactNode;
@@ -37,7 +39,7 @@ export function VerifierPage({ content }: { content: VerifierContent }) {
   return (
     <div>
       <JsonLd data={structuredData} />
-      <ToolHeader title={content.title} intro={content.intro} />
+      <ToolHeader title={content.title} intro={content.intro} header={content.signatureHeader} />
 
       <section aria-label="Verifier" className="mt-8">
         <SignatureVerifier provider={content.provider} />
