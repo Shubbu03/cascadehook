@@ -175,10 +175,16 @@ describe("capturing requests", () => {
 
   it("rate-limits sends per inbox", async () => {
     const inbox = await createInbox();
+    // SEND_INBOX_LIMIT allows 30 per 10s in wall-clock-aligned windows; a run that
+    // crosses a window boundary starts counting again, so allow for one reset.
+    const perWindow = 30;
     const statuses: number[] = [];
-    for (let attempt = 0; attempt < 32; attempt++) statuses.push((await send(inbox.inboxId, { body: "x" })).status);
+    while (statuses.length < 2 * perWindow + 1 && statuses.at(-1) !== 429) {
+      statuses.push((await send(inbox.inboxId, { body: "x" })).status);
+    }
     expect(statuses[0]).toBe(200);
     expect(statuses.at(-1)).toBe(429);
+    expect(statuses.length).toBeGreaterThan(perWindow);
   });
 });
 
