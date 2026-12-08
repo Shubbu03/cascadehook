@@ -61,6 +61,7 @@ export const shopifyContent: VerifierContent = {
   path: "/tools/shopify-webhook-hmac-verifier",
   title: "Shopify webhook HMAC verifier",
   metaTitle: "Shopify Webhook HMAC Verifier (X-Shopify-Hmac-Sha256)",
+  signatureHeader: "X-Shopify-Hmac-Sha256",
   description:
     "Free Shopify webhook HMAC checker. Paste X-Shopify-Hmac-Sha256, your app's client secret, and the raw body to see why verification fails. Runs in your browser.",
   intro: "Check an X-Shopify-Hmac-Sha256 header against your app's client secret and see why the HMAC doesn't match. Nothing you paste leaves your browser.",
@@ -97,6 +98,7 @@ export const shopifyContent: VerifierContent = {
   snippets,
   howItWorks: (
     <>
+      <h3>What the X-Shopify-Hmac-Sha256 header contains</h3>
       <p>Shopify signs each HTTPS delivery and sends:</p>
       <ul>
         <li><code>X-Shopify-Hmac-Sha256</code>: the Base64-encoded HMAC-SHA256 of the raw body.</li>

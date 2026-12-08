@@ -39,6 +39,7 @@ const groups: { title: string; items: Item[] }[] = [
     title: "Free tools",
     items: [
       { label: "Webhook tester", href: "/tools/webhook-tester" },
+      { label: "Discord webhook tester", href: "/tools/discord-webhook-tester", desktopOnly: true },
       { label: "Signature verifier", href: "/tools/webhook-signature-verifier", desktopOnly: true },
       { label: "Stripe verifier", href: "/tools/stripe-webhook-signature-verifier", desktopOnly: true },
       { label: "GitHub verifier", href: "/tools/github-webhook-signature-verifier", desktopOnly: true },

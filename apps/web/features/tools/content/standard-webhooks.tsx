@@ -116,7 +116,8 @@ export const standardWebhooksContent: VerifierContent = {
   provider: "standard-webhooks",
   path: "/tools/webhook-signature-verifier",
   title: "Webhook signature verifier",
-  metaTitle: "Webhook Signature Verifier",
+  metaTitle: "Webhook Signature Verifier (webhook-signature)",
+  signatureHeader: "webhook-signature",
   description:
     "Free Standard Webhooks signature verifier. Paste the headers and raw body to see if the HMAC signature is valid and why it fails. Runs in your browser.",
   intro: (
@@ -144,6 +145,7 @@ export const standardWebhooksContent: VerifierContent = {
   snippets,
   howItWorks: (
     <>
+      <h3>What the webhook-signature header contains</h3>
       <p>The sender signs every request with a secret shared with your endpoint and sends three headers:</p>
       <ul>
         <li><code>webhook-id</code>: a unique message ID. Retries keep it, so use it to skip duplicates.</li>

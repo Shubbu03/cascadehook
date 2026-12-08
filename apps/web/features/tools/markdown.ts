@@ -2,6 +2,7 @@ import { freePlanLine } from "@/features/marketing/limits";
 import { toMarkdown } from "@/lib/markdown";
 import { siteName, siteURL } from "@/lib/site";
 import { references, tools } from "./catalog";
+import type { DiscordWebhookTesterContent } from "./content/discord-webhook-tester";
 import type { WebhookTesterContent } from "./content/webhook-tester";
 import type { VerifierContent } from "./verifier-page";
 
@@ -62,5 +63,25 @@ export function webhookTesterMarkdown(content: WebhookTesterContent) {
     tools.filter((tool) => tool.href !== content.path).map((tool) => `- [${tool.title}](${siteURL}${tool.href}.md)`).join("\n")
       + `\n- [${siteName}](${siteURL}/index.md) sends webhooks signed with Standard Webhooks, retries failures for up to 72 hours, and keeps every attempt for replay.`
       + `\n- [How Cascadehook compares](${siteURL}/compare.md) with Svix, Hookdeck Outpost, Convoy, Hook0, Webhook Admin, and building it yourself.`,
+  ].join("\n\n");
+}
+
+export function discordWebhookTesterMarkdown(content: DiscordWebhookTesterContent) {
+  return [
+    `# ${content.title}`,
+    toMarkdown(content.intro),
+    `The interactive tester is at ${siteURL}${content.path}. It sends requests from the browser straight to discord.com, so the webhook URL never reaches ${siteName}.`,
+    "## Guide",
+    toMarkdown(content.guide),
+    "## Discord errors",
+    toMarkdown(content.errors),
+    "## How it works",
+    toMarkdown(content.limits),
+    "## FAQ",
+    content.faq.map((item) => `### ${item.question}\n\n${item.answer}`).join("\n\n"),
+    "## Related",
+    tools.filter((tool) => tool.href !== content.path).map((tool) => `- [${tool.title}](${siteURL}${tool.href}.md)`).join("\n")
+      + `\n- [${siteName}](${siteURL}/index.md) sends webhooks signed with Standard Webhooks, retries failures for up to 72 hours, and keeps every attempt for replay.`,
+    `${content.trademark.name} is a trademark of ${content.trademark.owner.replace(/\.$/, "")}. ${siteName} isn't affiliated with or endorsed by ${content.trademark.name}.`,
   ].join("\n\n");
 }

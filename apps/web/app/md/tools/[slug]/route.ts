@@ -1,11 +1,13 @@
 import { comparisonMarkdown, comparisonPath } from "@/features/tools/comparison";
 import { verifierContents } from "@/features/tools/content";
+import { discordWebhookTesterContent } from "@/features/tools/content/discord-webhook-tester";
 import { webhookTesterContent } from "@/features/tools/content/webhook-tester";
-import { verifierMarkdown, webhookTesterMarkdown } from "@/features/tools/markdown";
+import { discordWebhookTesterMarkdown, verifierMarkdown, webhookTesterMarkdown } from "@/features/tools/markdown";
 import { markdownResponse } from "@/lib/markdown";
 
 const pages = new Map<string, () => string>([
   [webhookTesterContent.path, () => webhookTesterMarkdown(webhookTesterContent)],
+  [discordWebhookTesterContent.path, () => discordWebhookTesterMarkdown(discordWebhookTesterContent)],
   ...verifierContents.map((content) => [content.path, () => verifierMarkdown(content)] as const),
   [comparisonPath, comparisonMarkdown],
 ]);
