@@ -5,7 +5,7 @@ import { siteName, siteURL } from "@/lib/site";
 import { tools } from "./catalog";
 import { freePlanLine } from "@/features/marketing/limits";
 
-export const prose = "max-w-185 [&_h3]:text-[15px] [&_h3]:font-medium [&_h3:not(:first-child)]:mt-5 [&_p]:mt-1.5 [&_p]:text-muted [&_p]:text-[14px] [&_p]:leading-[1.8] [&_p:first-child]:mt-0 [&_ol]:mt-3 [&_ol]:pl-5.5 [&_ol]:[list-style:decimal] [&_ul]:mt-3 [&_ul]:pl-5.5 [&_ul]:[list-style:disc] [&_li]:mt-1.5 [&_li]:text-muted [&_li]:text-[14px] [&_li]:leading-[1.75] [&_code]:font-mono [&_code]:text-[12.5px] [&_code]:text-foreground";
+export const prose = "max-w-185 [&_h3]:text-[15px] [&_h3]:font-medium [&_h3:not(:first-child)]:mt-5 [&_p]:mt-1.5 [&_p]:text-muted [&_p]:text-[14px] [&_p]:leading-[1.8] [&_p:first-child]:mt-0 [&_ol]:mt-3 [&_ol]:pl-5.5 [&_ol]:[list-style:decimal] [&_ul]:mt-3 [&_ul]:pl-5.5 [&_ul]:[list-style:disc] [&_li]:mt-1.5 [&_li]:text-muted [&_li]:text-[14px] [&_li]:leading-[1.75] [&_code]:font-mono [&_code]:text-[12.5px] [&_code]:text-foreground [&_pre]:mt-3 [&_pre]:overflow-x-auto [&_pre]:rounded-[10px] [&_pre]:border [&_pre]:border-solid [&_pre]:border-border [&_pre]:bg-surface [&_pre]:px-4 [&_pre]:py-3.5 [&_pre]:leading-[1.7]";
 export const textLink = "text-foreground underline underline-offset-[3px]";
 
 export function toolApplication({ name, path, description }: { name: string; path: string; description: string }) {

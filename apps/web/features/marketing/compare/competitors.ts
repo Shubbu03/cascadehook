@@ -3,7 +3,7 @@ import { count, defaultRetryHours, deliveryLimits, freePlan, monthlyDeliveries, 
 
 // Update whenever competitor facts are re-checked against their docs and pricing pages.
 export const competitorsChecked = "November 28, 2026";
-export const competitorsUpdated = "2026-11-28";
+export const competitorsUpdated = "2026-12-09";
 
 export type Competitor = {
   slug: string;
@@ -20,6 +20,10 @@ export type Competitor = {
   description: string;
   summary: string;
   note?: string;
+  // Overrides competitorsChecked when this competitor was re-checked separately.
+  checked?: string;
+  reasons?: string[];
+  faq?: { question: string; answer: string }[];
   rows: { label: string; ours: string; theirs: string; ahead?: boolean }[];
   tableNote: string;
   chooseThem: string;
@@ -53,8 +57,37 @@ const svix: Competitor = {
   blurb: "The most complete service, with a customer portal and SDKs. Cascadehook costs less at 100,000 and 500,000 deliveries a month.",
   metaTitle: `Svix Alternative for Small Teams: ${siteName} vs Svix`,
   title: "A Svix alternative for small teams",
-  description: `${siteName} vs Svix for sending webhooks: price at 100,000 and 500,000 deliveries, retries, signing, customer portals, SDKs, and when Svix is the better choice.`,
+  description: `Looking for a Svix alternative? ${siteName} vs Svix on price at 100,000 and 500,000 deliveries, retries, signing, portals, and SDKs, plus other Svix alternatives.`,
   summary: `Svix is the most complete webhook sending service: an embeddable customer portal on every plan, SDKs in nine languages, uptime SLAs, and enterprise compliance. ${siteName} does less. It's a REST API with strict endpoint checks and a record of every attempt, starting at ${monthlyPrice(starter)} a month. If your customers need to manage their own endpoints today, choose Svix. If you manage endpoints from your own app and want a smaller bill, ${siteName} fits.`,
+  checked: "December 9, 2026",
+  reasons: [
+    "The plan after Basic is Professional, from $490 a month. The unbranded customer portal, static source IPs, object storage endpoints, and the SOC 2 report start there.",
+    "Custom retry schedules are on Enterprise only. Every other plan uses the standard schedule of 8 attempts over about 28 hours.",
+    "Messages carry svix-* headers on the Free plan; unbranded webhook-* headers start on Basic.",
+    "If you don't use the portal, SDKs, or connectors, you're paying for a platform when you need a delivery API.",
+  ],
+  faq: [
+    {
+      question: "What is the best Svix alternative?",
+      answer: `It depends on which part of Svix you'd replace. If your customers use its embeddable portal, Hookdeck Outpost and Webhook Admin both offer one. If you want to self-host, Svix's own server is MIT-licensed and Outpost is Apache-2.0, while Convoy and Hook0 publish their source under the Elastic License and SSPL. If you send plain HTTPS webhooks and want a flat monthly price, ${siteName} fits.`,
+    },
+    {
+      question: "Is there a free alternative to Svix?",
+      answer: `${siteName}'s free plan includes ${monthlyDeliveries(freePlan)} deliveries a month with ${freePlan.retention_days} days of history, and needs no card. Svix's own free tier includes 50,000 messages a month with 7 days of payload retention. Svix's open-source server and Hookdeck Outpost are also free to self-host, if you run the infrastructure.`,
+    },
+    {
+      question: "How much does Svix cost compared with Cascadehook?",
+      answer: `Svix Basic is $20 a month including 50,000 messages, then $0.0001 per message. At ${count(starter.limits.monthly_deliveries)} deliveries a month that's about ${svixBasic(starter.limits.monthly_deliveries)}, against ${monthlyPrice(starter)} for ${siteName} ${starter.name}. At ${count(growth.limits.monthly_deliveries)}, it's about ${svixBasic(growth.limits.monthly_deliveries)} against ${monthlyPrice(growth)}. Svix bills per message and ${siteName} per endpoint delivery, so the gap narrows when one event fans out to many endpoints.`,
+    },
+    {
+      question: "Can I self-host Svix?",
+      answer: `Yes. Svix publishes its webhook server under the MIT license, so you can run it on your own infrastructure along with its database and queue. ${siteName} is hosted only.`,
+    },
+    {
+      question: "Do receivers need new verification code after switching from Svix?",
+      answer: `Usually not. Svix's verification libraries accept both svix-* headers and the webhook-id, webhook-timestamp, and webhook-signature headers that ${siteName} sends, as does any Standard Webhooks library. Each endpoint gets a new signing secret, which your customers must swap in.`,
+    },
+  ],
   rows: [
     { label: "Hosting", ours: "Hosted", theirs: "Hosted, or self-host the MIT-licensed server" },
     { label: "Free tier", ours: ourFree, theirs: "50,000 messages a month, 7-day payload retention; no card" },
@@ -83,6 +116,7 @@ const svix: Competitor = {
     { label: "Svix pricing", href: "https://www.svix.com/pricing/" },
     { label: "Svix retry schedule", href: "https://docs.svix.com/retries" },
     { label: "Svix open-source server", href: "https://www.svix.com/open-source-webhook-service/" },
+    { label: "Verifying Svix webhooks", href: "https://docs.svix.com/receiving/verifying-payloads/how" },
   ],
 };
 
@@ -298,11 +332,13 @@ export function competitorTrademark(competitor: Competitor) {
 export const competitorLabel = (competitor: Competitor) => `${siteName} ${competitor.linkLabel}`;
 export const chooseThemTitle = (competitor: Competitor) => competitor.chooseThemTitle ?? `Choose ${competitor.name} if`;
 export const switchingTitle = (competitor: Competitor) => competitor.switchingTitle ?? `Switching from ${competitor.name}`;
+export const reasonsTitle = (competitor: Competitor) => `Why look for a ${competitor.name} alternative`;
+export const othersTitle = (competitor: Competitor) => (competitor.owner ? `Other ${competitor.name} alternatives` : "Other options");
 
 export function tableFootnote(competitor: Competitor) {
   return [
     competitor.tableNote,
     competitor.rows.some((row) => row.ahead) && `Bold marks where ${siteName} comes out ahead.`,
-    competitor.owner && `Checked against ${competitor.name}'s documentation and pricing pages on ${competitorsChecked}.`,
+    competitor.owner && `Checked against ${competitor.name}'s documentation and pricing pages on ${competitor.checked ?? competitorsChecked}.`,
   ].filter(Boolean).join(" ");
 }

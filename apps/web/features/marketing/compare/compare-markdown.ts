@@ -2,7 +2,7 @@ import { siteName, siteURL } from "@/lib/site";
 import { freePlanLine } from "../limits";
 import { supportEmail } from "@/lib/support";
 import {
-  chooseThemTitle, type Competitor, competitorLabel, competitorPath, competitors, competitorTrademark, switchingTitle, tableFootnote,
+  chooseThemTitle, type Competitor, competitorLabel, competitorPath, competitors, competitorTrademark, othersTitle, reasonsTitle, switchingTitle, tableFootnote,
 } from "./competitors";
 import { compareDisclosure, compareIntro, compareTitle, compareTrademark } from "./content";
 
@@ -33,6 +33,7 @@ export function competitorMarkdown(competitor: Competitor) {
     `# ${competitor.title}`,
     ...(competitor.note ? [competitor.note] : []),
     competitor.summary,
+    ...(competitor.reasons ? [`## ${reasonsTitle(competitor)}`, competitor.reasons.map((reason) => `- ${reason}`).join("\n")] : []),
     "## At a glance",
     table,
     ...(footnote ? [footnote] : []),
@@ -42,7 +43,9 @@ export function competitorMarkdown(competitor: Competitor) {
     `## ${switchingTitle(competitor)}`,
     competitor.switching.map((item) => `- ${item}`).join("\n"),
     `See [endpoint verification](${siteURL}/docs/security/verification.md) and the [quickstart](${siteURL}/docs/quickstart.md).`,
-    `Other comparisons: ${others.map((other) => `[${competitorLabel(other)}](${siteURL}${competitorPath(other)}.md)`).join(" · ")}`,
+    ...(competitor.faq ? ["## Questions", competitor.faq.map((item) => `### ${item.question}\n\n${item.answer}`).join("\n\n")] : []),
+    `## ${othersTitle(competitor)}`,
+    others.map((other) => `- [${competitorLabel(other)}](${siteURL}${competitorPath(other)}.md): ${other.blurb}`).join("\n"),
     `## Try ${siteName}`,
     tryLine,
     ...(competitor.sources.length ? ["## Sources", competitor.sources.map((source) => `- [${source.label}](${source.href})`).join("\n")] : []),
