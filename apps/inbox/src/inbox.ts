@@ -3,6 +3,7 @@ import type { CaptureRecord } from "./capture";
 import { hashToken, sameHash, tokenPattern } from "./ids";
 import { limits, maxRequests, ttlMs } from "./limits";
 import { closeCodes, subprotocol, type CapturedRequest, type InboxInfo, type ServerMessage } from "./protocol";
+import { slackChallengeResponse } from "./slack";
 import { verificationProof } from "./verification";
 
 type Meta = {
@@ -190,6 +191,8 @@ export class Inbox extends DurableObject<Env> {
       }
     }
     if (proof) return { status: "captured", response: { status: 200, type: "application/json", body: proof } };
+    const slack = slackChallengeResponse(record);
+    if (slack) return { status: "captured", response: { status: 200, type: "application/json", body: slack } };
     return { status: "captured", response: { status: meta.response_status, type: meta.response_type, body: meta.response_body } };
   }
 

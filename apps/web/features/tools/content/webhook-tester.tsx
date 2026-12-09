@@ -33,7 +33,7 @@ export const webhookTesterContent: WebhookTesterContent = {
       </ol>
       <h3>What a webhook test shows you</h3>
       <p>
-        Capturing a real delivery answers the questions that documentation leaves open: which headers the sender adds, whether the body is JSON or form-encoded, how timestamps are formatted, and what an event payload really contains. Every inbox answers with <code>200 OK</code>, so senders treat each delivery as received and don&apos;t retry.
+        Capturing a real delivery answers the questions that documentation leaves open: which headers the sender adds, whether the body is JSON or form-encoded, how timestamps are formatted, and what an event payload really contains. Every inbox answers with <code>200 OK</code>, so senders treat each delivery as received and don&apos;t retry. The one exception is Slack&apos;s <code>url_verification</code> challenge, which gets the challenge echoed back.
       </p>
       <h3>Send a test webhook with curl</h3>
       <p>
@@ -50,7 +50,7 @@ export const webhookTesterContent: WebhookTesterContent = {
         <li><strong>Stripe:</strong> add it as a webhook endpoint in the Dashboard&apos;s Developers section, then send a test event or run <code>stripe trigger payment_intent.succeeded</code> with the Stripe CLI.</li>
         <li><strong>GitHub:</strong> in a repository&apos;s Settings, open Webhooks and add one with the content type <code>application/json</code> and a secret. GitHub sends a <code>ping</code> event as soon as you save it.</li>
         <li><strong>Shopify:</strong> in the store admin, open Settings, then Notifications, then Webhooks. Create a webhook and click Send test. Webhooks for an app are set in the app&apos;s own configuration instead.</li>
-        <li><strong>Slack:</strong> slash command and interactivity URLs work as they are. The Events API first sends a <code>url_verification</code> challenge and expects it echoed back, which this tester doesn&apos;t do, so Slack won&apos;t save the URL there.</li>
+        <li><strong>Slack:</strong> slash command, interactivity, and Events API request URLs all work. The Events API first sends a <code>url_verification</code> challenge, and the inbox echoes it back so Slack saves the URL.</li>
       </ul>
       <h3>Testing webhooks locally</h3>
       <p>
