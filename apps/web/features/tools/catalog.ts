@@ -7,7 +7,7 @@ export const tools = [
     description: "Get a free webhook URL, watch requests arrive live, and see whether Stripe, GitHub, Shopify, Slack, and Standard Webhooks signatures are valid.",
     tags: ["Live requests", "Signature checks", "No sign-up"],
     icon: "inbox",
-    updated: "2026-11-22",
+    updated: "2026-12-09",
   },
   {
     href: "/tools/discord-webhook-tester",

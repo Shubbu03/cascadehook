@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DocsLink } from "@/components/docs-link";
 import { JsonLd } from "@/components/json-ld";
+import { FaqList, faqStructuredData } from "@/components/marketing/faq-list";
 import { comparisonTable } from "@/features/tools/comparison-page";
 import { breadcrumbList, pageMetadata, siteName, siteURL } from "@/lib/site";
 import { column, heading, SourcesSection, textLink, TrySection } from "./compare-page";
 import {
-  chooseThemTitle, type Competitor, competitorLabel, competitorPath, competitors, competitorTrademark, competitorsUpdated, switchingTitle, tableFootnote,
+  chooseThemTitle, type Competitor, competitorLabel, competitorPath, competitors, competitorTrademark, competitorsUpdated, othersTitle, reasonsTitle, switchingTitle,
+  tableFootnote,
 } from "./competitors";
 import { compareDisclosure, comparePath } from "./content";
 
@@ -21,6 +23,7 @@ export function competitorMetadata(competitor: Competitor): Metadata {
 }
 
 const body = "mt-2 text-muted text-[14px] leading-[1.8]";
+const list = "mt-3 pl-5.5 [list-style:disc] [&_li]:mt-1.5 [&_li]:text-muted [&_li]:text-[14px] [&_li]:leading-[1.75]";
 
 export function CompetitorPage({ competitor }: { competitor: Competitor }) {
   const path = competitorPath(competitor);
@@ -38,6 +41,7 @@ export function CompetitorPage({ competitor }: { competitor: Competitor }) {
         publisher: { "@type": "Organization", "@id": siteURL + "/#organization", name: siteName, url: siteURL },
       },
       breadcrumbList([{ name: "Compare", path: comparePath }, { name: competitorLabel(competitor), path }]),
+      ...(competitor.faq ? [faqStructuredData(competitor.faq)] : []),
     ],
   };
 
@@ -52,6 +56,15 @@ export function CompetitorPage({ competitor }: { competitor: Competitor }) {
         {competitor.note && <p className="mt-3 text-muted text-[14px] leading-[1.8]">{competitor.note}</p>}
         <p className="mt-3 text-muted text-[15px] leading-[1.8]">{competitor.summary}</p>
       </header>
+
+      {competitor.reasons && (
+        <section aria-labelledby="reasons-heading" className={`mt-10 ${column}`}>
+          <h2 id="reasons-heading" className={heading}>{reasonsTitle(competitor)}</h2>
+          <ul className={list}>
+            {competitor.reasons.map((reason) => <li key={reason}>{reason}</li>)}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="table-heading" className="mx-auto mt-10 max-w-245">
         <h2 id="table-heading" className={heading}>At a glance</h2>
@@ -92,19 +105,32 @@ export function CompetitorPage({ competitor }: { competitor: Competitor }) {
 
       <section aria-labelledby="switch-heading" className={`mt-10 ${column}`}>
         <h2 id="switch-heading" className={heading}>{switchingTitle(competitor)}</h2>
-        <ul className="mt-3 pl-5.5 [list-style:disc] [&_li]:mt-1.5 [&_li]:text-muted [&_li]:text-[14px] [&_li]:leading-[1.75]">
+        <ul className={list}>
           {competitor.switching.map((item) => <li key={item}>{item}</li>)}
         </ul>
         <p className={`${body} mt-4`}>
           See <DocsLink path="/docs/security/verification" className={textLink}>endpoint verification</DocsLink> and the{" "}
           <DocsLink path="/docs/quickstart" className={textLink}>quickstart</DocsLink>.
         </p>
-        <p className={body}>
-          Other comparisons:{" "}
-          {others.map((other, index) => (
-            <span key={other.slug}>{index > 0 && " · "}<Link href={competitorPath(other)} className={textLink}>{competitorLabel(other)}</Link></span>
+      </section>
+
+      {competitor.faq && (
+        <section aria-labelledby="faq-heading" className={`mt-10 ${column}`}>
+          <h2 id="faq-heading" className={heading}>Questions</h2>
+          <FaqList items={competitor.faq} className="mt-4" />
+        </section>
+      )}
+
+      <section aria-labelledby="others-heading" className={`mt-10 ${column}`}>
+        <h2 id="others-heading" className={heading}>{othersTitle(competitor)}</h2>
+        <dl className="mt-2">
+          {others.map((other) => (
+            <div key={other.slug} className="border-b border-solid border-border py-3.5 last:border-b-0">
+              <dt className="text-[15px] font-medium"><Link href={competitorPath(other)} className={textLink}>{competitorLabel(other)}</Link></dt>
+              <dd className="mt-1 text-muted text-[14px] leading-[1.75]">{other.blurb}</dd>
+            </div>
           ))}
-        </p>
+        </dl>
       </section>
 
       <TrySection />

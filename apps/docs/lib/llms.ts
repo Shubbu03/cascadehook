@@ -1,22 +1,51 @@
 import { llms } from "fumadocs-core/source";
 import plans from "../../server/internal/billing/plans.json";
+import { apiOrigin, publishExampleCode, receiverFiles, receiverSource, type ReceiverFile } from "./examples";
 import { markdownPath } from "./markdown";
+import { operationMarkdown } from "./openapi-markdown";
 import { siteURL } from "./site";
 import { source } from "./source";
 
+function attribute(tag: string, name: string) {
+  return tag.match(new RegExp(`${name}="([^"]*)"`))?.[1] ?? "";
+}
+
+// Processed Markdown keeps MDX components verbatim, so agents would read tags instead of the code they render.
+async function plainMarkdown(text: string) {
+  const sources = new Map<string, string>();
+  for (const [, file] of text.matchAll(/<ReceiverSource file="([^"]+)" \/>/g)) {
+    if (!receiverFiles.includes(file as ReceiverFile)) throw new Error(`Unknown receiver example ${file}.`);
+    sources.set(file, await receiverSource(file as ReceiverFile));
+  }
+  const out = text
+    .replace(/^(#{1,6} .*?) \[#[^\]]+\]$/gm, "$1")
+    .replace(/<PublishExample \/>/g, "```bash\n" + publishExampleCode() + "\n```")
+    .replace(/<ReceiverSource file="([^"]+)" \/>/g, (_match, file: string) => "`" + file + "`:\n\n```js\n" + sources.get(file)!.trimEnd() + "\n```")
+    .replace(/<ApiBaseURL \/>/g, "`" + apiOrigin() + "`")
+    .replace(/<a href="([^"]+)" download>([^<]+)<\/a>/g, "[$2]($1)")
+    .replace(/^[ \t]*<\/?Cards>[ \t]*$/gm, "")
+    .replace(/^[ \t]*<Card [^>]*\/>[ \t]*$/gm, (tag) => `- [${attribute(tag, "title")}](${attribute(tag, "href")}): ${attribute(tag, "description")}`)
+    .replace(/<Callout(?: title="([^"]*)")?>\n([\s\S]*?)\n<\/Callout>/g, (_match, title: string | undefined, body: string) =>
+      [title ? `**${title}**` : "", ...body.split("\n")].filter((line, index) => index > 0 || line).map((line) => `> ${line}`.trimEnd()).join("\n"))
+    .replace(/\n{3,}/g, "\n\n");
+  const leftover = out.match(/^[ \t]*<[A-Z][A-Za-z]*[\s/>]/m);
+  if (leftover) throw new Error(`Docs Markdown still contains an MDX component: ${leftover[0].trim()}`);
+  return out;
+}
+
 export const docsLlms = llms(source, {
   renderPage: async (page) => {
+    const heading = [`# ${page.data.title}`];
+    let body: string;
     if (page.type === "openapi") {
       const { operations } = page.data.getOpenAPIPageProps();
       const schema = page.data.getSchema().bundled;
-      const paths = Object.fromEntries(
-        (operations ?? []).map(({ path, method }) => [path, {
-          [method]: schema.paths?.[path]?.[method],
-        }]),
-      );
-      return "```json\n" + JSON.stringify({ ...schema, paths }, null, 2) + "\n```";
+      body = (operations ?? []).map(({ path, method }) => operationMarkdown(schema, path, method)).join("\n\n");
+    } else {
+      if (page.data.description) heading.push(`> ${page.data.description}`);
+      body = await plainMarkdown(await page.data.getText("processed"));
     }
-    return page.data.getText("processed");
+    return heading.join("\n\n") + "\n\n" + body.trim() + "\n";
   },
 });
 

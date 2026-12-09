@@ -22,12 +22,19 @@ function inline(node: ReactNode): string {
   }).join("");
 }
 
+function raw(node: ReactNode): string {
+  return Children.toArray(node).map((child) => {
+    if (typeof child === "string" || typeof child === "number") return String(child);
+    return isValidElement<ElementProps>(child) ? raw(child.props.children) : "";
+  }).join("");
+}
+
 function flat(text: string) {
   return text.replace(/\s+/g, " ").trim();
 }
 
 // Converts the small set of prose elements used in page content (headings,
-// paragraphs, lists, code, links) without rendering the React tree.
+// paragraphs, lists, code blocks, links) without rendering the React tree.
 export function toMarkdown(node: ReactNode): string {
   const blocks: string[] = [];
   // Runs of text, code, and links between block elements form one paragraph.
@@ -59,6 +66,9 @@ export function toMarkdown(node: ReactNode): string {
         blocks.push(items.map((item, index) => `${child.type === "ol" ? `${index + 1}.` : "-"} ${flat(inline(item.props.children))}`).join("\n"));
         break;
       }
+      case "pre":
+        blocks.push("```\n" + raw(children).trim() + "\n```");
+        break;
       default:
         blocks.push(flat(inline(child)));
     }
@@ -67,7 +77,7 @@ export function toMarkdown(node: ReactNode): string {
   return blocks.filter(Boolean).join("\n\n");
 }
 
-const blockTypes = new Set<unknown>([Fragment, "h2", "h3", "h4", "p", "ul", "ol", "div"]);
+const blockTypes = new Set<unknown>([Fragment, "h2", "h3", "h4", "p", "ul", "ol", "div", "pre"]);
 
 export function markdownResponse(body: string, canonicalPath: string) {
   return new Response(body.trim() + "\n", {

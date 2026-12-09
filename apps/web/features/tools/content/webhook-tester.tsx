@@ -15,11 +15,11 @@ export type WebhookTesterContent = {
 export const webhookTesterContent: WebhookTesterContent = {
   path: "/tools/webhook-tester",
   title: "Webhook tester",
-  metaTitle: "Webhook Tester: Free Webhook Site and Request Catcher",
-  description: "Free webhook tester: get a URL, inspect requests live, and verify Stripe, GitHub, Shopify, and Slack signatures. Secrets stay in your browser.",
+  metaTitle: "Webhook Tester & Catcher: Free Webhook URL",
+  description: "Free webhook tester and catcher: get a webhook URL instantly, inspect requests live, and verify Stripe, GitHub, Shopify, and Slack signatures. No sign-up.",
   intro: (
     <>
-      A free request catcher for testing webhooks. You get a URL instantly, with no sign-up. Every request sent to it appears here live, and signatures from Stripe, GitHub, Shopify, Slack, and Standard Webhooks senders are checked as they arrive.
+      A free webhook tester and request catcher. You get a webhook URL instantly, with no sign-up. Every request sent to it appears here live, and signatures from Stripe, GitHub, Shopify, Slack, and Standard Webhooks senders are checked as they arrive.
     </>
   ),
   guide: (
@@ -34,6 +34,27 @@ export const webhookTesterContent: WebhookTesterContent = {
       <h3>What a webhook test shows you</h3>
       <p>
         Capturing a real delivery answers the questions that documentation leaves open: which headers the sender adds, whether the body is JSON or form-encoded, how timestamps are formatted, and what an event payload really contains. Every inbox answers with <code>200 OK</code>, so senders treat each delivery as received and don&apos;t retry.
+      </p>
+      <h3>Send a test webhook with curl</h3>
+      <p>
+        You don&apos;t need a provider to try it. Replace the URL with the one above and run:
+      </p>
+      <pre><code>{`curl -X POST https://in.cascadehook.com/your-inbox-id \\
+  -H "Content-Type: application/json" \\
+  -d '{"type": "invoice.paid", "id": "evt_123"}'`}</code></pre>
+      <p>
+        The request shows up in the list within a second. Add <code>-H</code> flags to see how your own headers arrive, or change the path, since anything after the inbox ID is captured too.
+      </p>
+      <h3>Where to paste the URL</h3>
+      <ul>
+        <li><strong>Stripe:</strong> add it as a webhook endpoint in the Dashboard&apos;s Developers section, then send a test event or run <code>stripe trigger payment_intent.succeeded</code> with the Stripe CLI.</li>
+        <li><strong>GitHub:</strong> in a repository&apos;s Settings, open Webhooks and add one with the content type <code>application/json</code> and a secret. GitHub sends a <code>ping</code> event as soon as you save it.</li>
+        <li><strong>Shopify:</strong> in the store admin, open Settings, then Notifications, then Webhooks. Create a webhook and click Send test. Webhooks for an app are set in the app&apos;s own configuration instead.</li>
+        <li><strong>Slack:</strong> slash command and interactivity URLs work as they are. The Events API first sends a <code>url_verification</code> challenge and expects it echoed back, which this tester doesn&apos;t do, so Slack won&apos;t save the URL there.</li>
+      </ul>
+      <h3>Testing webhooks locally</h3>
+      <p>
+        Catch the provider&apos;s request here first, so you know exactly what to expect. Then replay it against your local server by copying its headers and body into <code>curl</code>. A replayed request keeps its original timestamp, so a receiver that rejects old signatures will reject it; turn that check off locally or re-sign the request. To have a provider call <code>localhost</code> directly, run a tunnel such as ngrok or cloudflared.
       </p>
     </>
   ),
@@ -62,6 +83,10 @@ export const webhookTesterContent: WebhookTesterContent = {
     </>
   ),
   faq: [
+    {
+      question: "What is a webhook catcher?",
+      answer: "A public URL that accepts any HTTP request and shows it to you, so you can see what a webhook sender actually sends. It's also called a request catcher or request bin. This one keeps the exact body bytes and checks signatures from common senders.",
+    },
     {
       question: "Is this webhook site free?",
       answer: "Yes. There's no sign-up and no paid tier. Each URL lasts 24 hours, and you can create a new one at any time.",
