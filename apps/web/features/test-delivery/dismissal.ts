@@ -3,7 +3,6 @@
 import { useSyncExternalStore } from "react";
 
 const changeEvent = "cascadehook-test-delivery-dismissed";
-// Keeps the card hidden for this page's lifetime when localStorage is unavailable.
 const dismissedInMemory = new Set<string>();
 
 function storageKey(projectId: string) {

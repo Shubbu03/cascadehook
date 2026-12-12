@@ -1,4 +1,3 @@
-// Package limits defines request budgets independently of HTTP and persistence.
 package limits
 
 import (

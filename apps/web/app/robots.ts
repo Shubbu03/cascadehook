@@ -6,7 +6,6 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      // Signed-in areas have nothing for crawlers; they already send noindex.
       disallow: ["/dashboard", "/account", "/onboarding", "/invitations"],
     },
     // The docs Worker owns /docs on this origin and publishes its own sitemap.

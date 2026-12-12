@@ -39,7 +39,6 @@ func readOrPublish(method string) auth.Permission {
 
 func statusAccess(string) auth.Permission { return auth.PermitStatus }
 
-// Key metadata and credential issuance are limited to full-access keys.
 func manageAccess(string) auth.Permission { return auth.PermitManage }
 
 func (api *api) withProjectKey(access keyAccess, next projectHandler) http.HandlerFunc {

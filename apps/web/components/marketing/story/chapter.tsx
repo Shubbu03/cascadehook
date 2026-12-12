@@ -12,7 +12,6 @@ const sides = {
   right: "grid-cols-[minmax(0,1fr)_56px] max-[53.125rem]:grid-cols-[minmax(0,1fr)_36px]",
 };
 
-// CascadeTrack draws the line through each node and sets data-active once the travelling event reaches it.
 export function Chapter({
   id, marker, eyebrow, title, children, visual, node = "marker", side = "left", className = "",
 }: {

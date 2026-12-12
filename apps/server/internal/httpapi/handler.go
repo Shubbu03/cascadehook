@@ -52,7 +52,6 @@ type HandlerOptions struct {
 	Email           mailoutbox.Config
 }
 
-// readinessTimeout bounds the database check behind /readyz.
 const readinessTimeout = 2 * time.Second
 
 func NewHandler(options HandlerOptions) (http.Handler, error) {
@@ -88,9 +87,6 @@ func NewHandler(options HandlerOptions) (http.Handler, error) {
 			_, _ = io.WriteString(w, "{\"status\":\"ok\"}\n")
 		}
 	})
-	// /readyz is the readiness probe: it fails while the database is
-	// unreachable so load balancers stop routing traffic here, while
-	// /healthz keeps reporting liveness.
 	handle("/readyz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		if !allowGetHead(w, r) {
@@ -189,8 +185,6 @@ func NewHandler(options HandlerOptions) (http.Handler, error) {
 	return handler, nil
 }
 
-// allowGetHead reports whether the request uses a supported method, writing a
-// method_not_allowed problem when it does not.
 func allowGetHead(w http.ResponseWriter, r *http.Request) bool {
 	if r.Method == http.MethodGet || r.Method == http.MethodHead {
 		return true
@@ -223,8 +217,6 @@ func writeProblem(w http.ResponseWriter, r *http.Request, status int, code strin
 	})
 }
 
-// unexpectedProblem ends every problem mapper: a canceled or timed-out request
-// is reported as such, and anything else is logged as an internal error.
 func (api *api) unexpectedProblem(w http.ResponseWriter, r *http.Request, message string, err error) {
 	if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) {
 		writeProblem(w, r, http.StatusServiceUnavailable, "request_timeout")

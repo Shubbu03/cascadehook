@@ -35,7 +35,6 @@ export function SignatureVerifier({ provider }: { provider: ProviderId }) {
   const [pasted, setPasted] = useState("");
   const [pasteStatus, setPasteStatus] = useState("");
   const resultRef = useRef<HTMLDivElement>(null);
-  // Discards results from checks superseded by newer input.
   const run = useRef(0);
 
   useEffect(() => {

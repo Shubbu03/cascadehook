@@ -23,7 +23,7 @@ export const tools = [
     description: "Check a Standard Webhooks signature and find out why it fails: a re-encoded body, the wrong key encoding, a stale timestamp, and more.",
     tags: ["Standard Webhooks", "HMAC-SHA256", "Runs in your browser"],
     icon: "webhooks",
-    updated: "2026-12-08",
+    updated: "2026-12-12",
   },
   {
     href: "/tools/stripe-webhook-signature-verifier",
@@ -31,7 +31,7 @@ export const tools = [
     description: "Check a Stripe-Signature header and find out why it fails: a parsed body, the wrong endpoint secret, test vs live mode, and more.",
     tags: ["Stripe", "Stripe-Signature", "Runs in your browser"],
     icon: "stripe",
-    updated: "2026-12-08",
+    updated: "2026-12-12",
   },
   {
     href: "/tools/github-webhook-signature-verifier",
@@ -39,7 +39,7 @@ export const tools = [
     description: "Check X-Hub-Signature-256 against your webhook secret, including legacy SHA-1 signatures and form-encoded payloads.",
     tags: ["GitHub", "X-Hub-Signature-256", "Runs in your browser"],
     icon: "github",
-    updated: "2026-12-08",
+    updated: "2026-12-12",
   },
   {
     href: "/tools/shopify-webhook-hmac-verifier",
@@ -47,7 +47,7 @@ export const tools = [
     description: "Check X-Shopify-Hmac-Sha256 against your app's client secret and find out why the HMAC doesn't match.",
     tags: ["Shopify", "HMAC-SHA256", "Runs in your browser"],
     icon: "shopify",
-    updated: "2026-12-08",
+    updated: "2026-12-12",
   },
   {
     href: "/tools/slack-request-signature-verifier",
@@ -55,7 +55,7 @@ export const tools = [
     description: "Check X-Slack-Signature for slash commands, interactivity, and Events API requests, form-encoded bodies included.",
     tags: ["Slack", "X-Slack-Signature", "Runs in your browser"],
     icon: "slack",
-    updated: "2026-12-08",
+    updated: "2026-12-12",
   },
 ] as const;
 
@@ -63,9 +63,9 @@ export const references = [
   {
     href: "/tools/webhook-signature-comparison",
     title: "Webhook signature schemes compared",
-    description: "How 19 webhook senders sign and retry: Stripe, GitHub, Shopify, Slack, Twilio, PayPal, Paddle, Square, Zoom, Discord, Svix, and more. Headers, signed message, algorithm, timestamp tolerance, retries, and deadlines.",
-    updated: "2026-11-30",
+    description: "How 19 webhook senders sign and retry, from Stripe, GitHub, Shopify and Slack to Twilio, PayPal and Svix: headers, signed message, algorithm, and retries.",
+    updated: "2026-12-12",
   },
 ] as const;
 
-export const toolsIndexUpdated = "2026-12-08";
+export const toolsIndexUpdated = "2026-12-12";

@@ -1,4 +1,3 @@
-// Package accounts defines human account and organization access boundaries.
 package accounts
 
 import (

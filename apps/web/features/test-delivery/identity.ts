@@ -14,7 +14,6 @@ export function isTestEndpoint(endpoint: { url: string; event_types: readonly st
   }
 }
 
-// The inbox and its test endpoint are created together, and the inbox lives 24 hours.
 const testInboxLifetimeMs = 24 * 60 * 60 * 1000;
 
 export function isExpiredTestEndpoint(endpoint: { url: string; event_types: readonly string[]; created_at: string }, now: number, base = inboxBaseURL) {

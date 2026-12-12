@@ -40,7 +40,6 @@ type Registration struct {
 	EventTypes []string
 }
 
-// Update replaces only fields explicitly supplied by the caller.
 type Update struct {
 	URL        *string
 	Enabled    *bool

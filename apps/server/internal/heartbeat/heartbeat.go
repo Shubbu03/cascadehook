@@ -1,4 +1,3 @@
-// Package heartbeat pings an external uptime monitor while the delivery loop is healthy.
 package heartbeat
 
 import (
@@ -47,7 +46,6 @@ func New(target URL) *Monitor {
 	return &Monitor{url: target, client: &http.Client{Timeout: requestTimeout}, now: time.Now}
 }
 
-// Mark records that the delivery loop just completed a healthy iteration.
 func (m *Monitor) Mark() {
 	if m != nil {
 		m.healthy.Store(m.now().UnixNano())

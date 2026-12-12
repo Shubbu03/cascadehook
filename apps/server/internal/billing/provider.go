@@ -355,7 +355,6 @@ func (p *Provider) ChangePlan(ctx context.Context, subscription string, change P
 	return result, err
 }
 
-// SafePaymentID reports whether a client-supplied payment ID is safe to look up.
 func SafePaymentID(id string) bool { return strings.HasPrefix(id, "pay_") && safeID(id) }
 
 type ChangePreview struct {
@@ -366,7 +365,6 @@ type ChangePreview struct {
 	EffectiveAt     time.Time `json:"effective_at"`
 }
 
-// PreviewChange shows the exact amount before an owner confirms a charge to a saved payment method.
 func (p *Provider) PreviewChange(ctx context.Context, subscription string, change PlanChange) (ChangePreview, error) {
 	var result struct {
 		Charge struct {
@@ -413,7 +411,6 @@ func (p *Provider) CheckoutSession(ctx context.Context, id string) (CheckoutSess
 	return result, err
 }
 
-// Resume withdraws a cancellation that has not taken effect, so the subscription renews again.
 func (p *Provider) Resume(ctx context.Context, subscription string) error {
 	if !safeID(subscription) {
 		return ErrMismatch

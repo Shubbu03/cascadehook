@@ -1,4 +1,3 @@
-// Package telemetry owns process-local metrics and their private HTTP listener.
 package telemetry
 
 import (

@@ -87,7 +87,6 @@ function describe(doc: Document, schema: Schema) {
   return [resolved.description, limits].filter(Boolean).join(" ");
 }
 
-// Field tables go one level deep; nested object schemas are listed once below the table that uses them.
 function fieldTable(doc: Document, schema: Schema, nested: Map<string, Schema>) {
   const resolved = resolve(doc, schema);
   const properties = Object.entries(resolved.properties ?? {});
@@ -122,7 +121,6 @@ function curl(method: string, path: string, parameters: Parameter[], body: unkno
   return "```bash\n" + lines.join(" \\\n") + "\n```";
 }
 
-// Accepts the bundled schema from fumadocs-openapi, whose types are stricter than this reader needs.
 export function operationMarkdown(schema: object, path: string, method: string) {
   const doc = schema as Document;
   const item = doc.paths?.[path];

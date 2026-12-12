@@ -214,7 +214,6 @@
       transform: scale(1);
     }
   }
-  /* Runs on a pseudo-element ring that already carries the shadow, so only opacity and transform animate. */
   @keyframes endpoint-arrive {
     0%,
     52% {

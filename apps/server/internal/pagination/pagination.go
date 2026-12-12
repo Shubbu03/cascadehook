@@ -1,4 +1,3 @@
-// Package pagination defines the shared keyset coordinates for resource lists.
 package pagination
 
 import (

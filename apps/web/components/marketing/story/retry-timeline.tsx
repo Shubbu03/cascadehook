@@ -39,8 +39,6 @@ export function RetryTimeline() {
   const inView = useInView(figure, 0.3);
   const reduced = usePrefersReducedMotion();
   const [outage, setOutage] = useState(0);
-  // The resting playhead. While playing, the tick moves it by writing transforms directly, so React renders only
-  // when another attempt is reached instead of on every frame.
   const [position, setPosition] = useState(1);
   const [live, setLive] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -130,7 +128,6 @@ export function RetryTimeline() {
       <div className="relative mt-12 h-24 max-[53.125rem]:mt-6 max-[53.125rem]:h-auto">
         <span aria-hidden="true" className="absolute top-1/2 right-0 left-0 border-t border-dashed border-border max-[53.125rem]:hidden" />
         <span ref={bar} aria-hidden="true" className={`absolute top-1/2 right-0 left-0 h-0.5 origin-left -translate-y-px ${success ? "bg-success/70" : "bg-danger/70"} max-[53.125rem]:hidden`} style={{ transform: `scaleX(${head})` }} />
-        {/* Full-width tracks moved with transforms only; each clip keeps its track from widening the page. */}
         <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 -right-px -left-px overflow-hidden max-[53.125rem]:hidden">
           <span ref={playhead} className="absolute inset-y-0 right-px left-px" style={{ transform: `translateX(${head * 100}%)` }}>
             <span className="absolute inset-y-0 left-0 w-px -translate-x-1/2 bg-foreground/50" />

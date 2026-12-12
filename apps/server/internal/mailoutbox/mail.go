@@ -1,4 +1,3 @@
-// Package mailoutbox delivers transactional email from a durable database queue.
 package mailoutbox
 
 import (

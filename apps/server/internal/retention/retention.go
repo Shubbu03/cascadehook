@@ -1,4 +1,3 @@
-// Package retention defines bounded history retention and tenant/account deletion.
 package retention
 
 import (

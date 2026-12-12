@@ -20,7 +20,6 @@ import (
 	"cascadehook/migrations"
 )
 
-// Every fixture uses its own schema in an explicitly configured test database.
 func notificationTestStore(t *testing.T) *Store {
 	t.Helper()
 	databaseURL := os.Getenv("CASCADEHOOK_TEST_DATABASE_URL")
@@ -144,7 +143,6 @@ func TestNotificationPreferencesAndEnqueue(t *testing.T) {
 	if err := f.db.SaveNotificationPreferences(ctx, f.user, preferences); err != nil {
 		t.Fatal(err)
 	}
-	// Enabling email must not enqueue an old inbox notification.
 	if job, err := f.db.ClaimEmail(ctx, 100); err != nil || job != nil {
 		t.Fatalf("unexpected historical email: %+v, %v", job, err)
 	}
@@ -189,7 +187,6 @@ func TestNotificationPreferencesAndEnqueue(t *testing.T) {
 	if err != nil || other.EmailEnabled {
 		t.Fatalf("another member's preferences changed: %+v, %v", other, err)
 	}
-	// Every member may change their own preference; non-members may not.
 	if err := f.db.SaveProjectNotificationPreferences(ctx, f.member, f.project, muted); err != nil {
 		t.Fatalf("member could not change personal preference: %v", err)
 	}

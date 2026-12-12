@@ -26,15 +26,11 @@ export type ProjectSection = "overview" | "deliveries" | "events" | "endpoints" 
 
 const sections = new Set<string>(["deliveries", "events", "endpoints", "api-keys", "usage"]);
 
-// Maps the segments below /dashboard/projects/[projectId] to the list view
-// they show. Detail pages and settings have nothing worth preloading.
 export function projectSectionAt(segments: string[]): ProjectSection | null {
   if (segments.length === 0) return "overview";
   return segments.length === 1 && sections.has(segments[0]) ? (segments[0] as ProjectSection) : null;
 }
 
-// Loads a section's default, unfiltered view under the key its page reads.
-// Data that is still fresh isn't fetched again.
 export function prefetchProjectSection(
   client: QueryClient,
   userId: string,
@@ -44,9 +40,6 @@ export function prefetchProjectSection(
 ): Promise<unknown> {
   switch (section) {
     case "overview":
-      // Role-dependent overview queries wait for the project to load. The
-      // overview always refetches on mount, so a prefetch only needs to cover
-      // a first visit and can skip data loaded in the last 30 seconds.
       return Promise.all([
         client.prefetchInfiniteQuery({ ...setupEndpointsQuery(userId, projectId, getToken), staleTime: 30_000 }),
         client.prefetchQuery({ ...overviewDeliveriesQuery(userId, projectId, getToken), staleTime: 30_000 }),
@@ -92,8 +85,6 @@ export function usePrefetch() {
   return { section, projects, organizationUsage };
 }
 
-// Props that start loading a link's data when the pointer or focus reaches it,
-// ahead of the click.
 export function prefetchOnIntent(load: () => void) {
   return { onMouseEnter: load, onFocus: load, onTouchStart: load };
 }

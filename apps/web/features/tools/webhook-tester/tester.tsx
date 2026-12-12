@@ -53,7 +53,6 @@ async function checkRequest(request: CapturedRequest, secret: string): Promise<C
   return { secret, status: "checked", result: await verify(adapter, buildInput(adapter, info.headers, info.text, secret)) };
 }
 
-// A coarse clock for relative times; it only ticks twice a minute.
 const clockPeriod = 30_000;
 function subscribeClock(onChange: () => void) {
   const timer = window.setInterval(onChange, clockPeriod);

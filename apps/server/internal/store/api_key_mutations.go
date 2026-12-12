@@ -190,7 +190,6 @@ func (s *Store) RotateAPIKey(ctx context.Context, actor auth.Principal, targetID
 }
 
 func validAPIKeyPrefix(prefix string, environment auth.KeyEnvironment) bool {
-	// The database enforces the complete display-prefix format as well.
 	return len(prefix) == len("ch_"+string(environment)+"_")+12 &&
 		prefix[:len(prefix)-12] == "ch_"+string(environment)+"_"
 }

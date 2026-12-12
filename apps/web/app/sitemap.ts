@@ -16,7 +16,6 @@ const pages = [
   { path: "/refunds", updated: "2026-11-23", priority: 0.2 },
 ];
 
-// Documentation pages are listed in /docs/sitemap.xml, served by the docs app.
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...pages.map((page) => ({ url: siteURL + page.path, lastModified: page.updated, priority: page.priority })),

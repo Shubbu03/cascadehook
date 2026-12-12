@@ -21,14 +21,12 @@ import (
 	"cascadehook/internal/telemetry"
 )
 
-// Config holds settings shared by the API and worker binaries.
 type Config struct {
 	DatabaseURL     string
 	LogLevel        slog.Level
 	ShutdownTimeout time.Duration
 }
 
-// APIConfig adds the HTTP listener settings used only by the API binary.
 type APIConfig struct {
 	Billing billing.Config
 	Config
@@ -103,7 +101,6 @@ func Load() (Config, error) {
 	return cfg, nil
 }
 
-// LoadAPI reads the shared settings plus the API's HTTP listener address.
 func LoadAPI() (APIConfig, error) {
 	shared, err := Load()
 	if err != nil {
@@ -360,7 +357,6 @@ func boundedInt(name string, fallback, minimum, maximum int) (int, error) {
 	return parsed, nil
 }
 
-// LoadBilling is shared by the API and the operator reconciliation command.
 func LoadBilling() (billing.Config, error) {
 	cfg := billing.Config{
 		APIKey: os.Getenv("DODO_PAYMENTS_API_KEY"), WebhookKey: os.Getenv("DODO_PAYMENTS_WEBHOOK_KEY"),

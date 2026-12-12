@@ -25,7 +25,6 @@ func (api *api) projectStatus(w http.ResponseWriter, r *http.Request, principal 
 		api.projectControlProblem(w, r, err)
 		return
 	}
-	// API-key callers can confirm their key's scope before attempting writes.
 	var scope *auth.KeyScope
 	if principal.APIKeyID != uuid.Nil {
 		scope = &principal.Scope

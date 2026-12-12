@@ -103,7 +103,6 @@ function offeredToken(request: Request) {
 export class Inbox extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
-    // Answered by the runtime without waking a hibernated object.
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
   }
 
@@ -203,7 +202,6 @@ export class Inbox extends DurableObject<Env> {
     return row ? new Uint8Array(row.signing_key) : null;
   }
 
-  // Held only for the inbox's lifetime; wipe() deletes it with everything else.
   async setSigningKey(tokenHash: ArrayBuffer, key: Uint8Array) {
     const meta = await this.live();
     if (!meta || !sameHash(meta.token_hash, tokenHash)) return false;

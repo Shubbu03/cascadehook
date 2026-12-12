@@ -14,8 +14,6 @@ import { PageSkeleton } from "@/features/workspace/skeletons";
 import { billingHref, plans } from "@/lib/plans";
 import { clearIntent, intentQuery, readIntent, saveIntent } from "./intent";
 
-// Entry point from the pricing page: finds the organization to bill and opens its
-// billing page with the chosen plan, without starting a payment on its own.
 export function BillingStart() {
   const userId = useSessionUserId();
   const { getToken } = useAuth();
@@ -37,7 +35,6 @@ export function BillingStart() {
 
   useEffect(() => {
     if (!destination) return;
-    // A new account goes through onboarding first; the dashboard brings it back here afterwards.
     if (intent && destination === "/dashboard") saveIntent(intent);
     router.replace(destination);
   }, [destination, intent, router]);

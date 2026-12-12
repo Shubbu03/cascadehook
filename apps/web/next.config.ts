@@ -27,10 +27,7 @@ const apiOrigin = originOf(process.env.NEXT_PUBLIC_API_BASE_URL);
 const inboxOrigin = originOf(process.env.NEXT_PUBLIC_INBOX_BASE_URL);
 const inboxSocketOrigin = inboxOrigin?.replace(/^http/, "ws");
 const clerkOrigin = clerkFrontendOrigin();
-// Clerk's bot protection renders a Cloudflare Turnstile challenge on sign-up.
 const turnstileOrigin = "https://challenges.cloudflare.com";
-// Cloudflare injects its Web Analytics beacon at the edge; it loads from one
-// host and reports to another.
 const cloudflareBeaconOrigin = "https://static.cloudflareinsights.com";
 const cloudflareInsightsOrigin = "https://cloudflareinsights.com";
 
@@ -42,8 +39,6 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://img.clerk.com",
   "font-src 'self'",
-  // Clerk development instances send SDK telemetry to clerk-telemetry.com.
-  // The Discord webhook tester posts from the browser straight to discord.com.
   ["connect-src 'self'", apiOrigin, inboxOrigin, inboxSocketOrigin, clerkOrigin, "https://clerk-telemetry.com", cloudflareInsightsOrigin, "https://discord.com", isDev && "ws:"],
   `frame-src ${turnstileOrigin}`,
   "worker-src 'self' blob:",
@@ -60,7 +55,6 @@ const securityHeaders = [
   // Add `preload` only once we are sure no subdomain will ever need plain HTTP.
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
   { key: "Content-Security-Policy", value: contentSecurityPolicy },
-  // Legacy clickjacking guard for browsers that ignore frame-ancestors.
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -69,7 +63,6 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // The webhook tester imports the inbox Worker's protocol constants from TypeScript source.
   transpilePackages: ["inbox"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

@@ -13,7 +13,6 @@ const container = "w-[min(1320px,calc(100%-clamp(40px,6vw,96px)))] mx-auto";
 const link = "inline-flex min-h-8 items-center gap-1.5 text-[14px] text-muted transition-colors duration-150 hover:text-foreground pointer-coarse:min-h-11";
 const external = <ArrowUpRightIcon size={12} aria-hidden="true" />;
 
-// desktopOnly links are left out on phones, where each long list keeps only its index page.
 type Item = { label: string; href: string; docs?: boolean; external?: boolean; desktopOnly?: boolean };
 
 const groups: { title: string; items: Item[] }[] = [
@@ -100,7 +99,6 @@ export function SiteFooter() {
         </div>
       </div>
 
-      {/* On narrow screens the wordmark is shorter than this overlay, so the bottom padding keeps the legal row below it. */}
       <div className="relative mt-20 max-[37.5rem]:mt-10 max-[37.5rem]:pb-10">
         <div className="px-[clamp(12px,2vw,28px)]"><DeliveryStreams /></div>
         <FooterWordmark />

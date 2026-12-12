@@ -6,7 +6,6 @@ import { buildInput, detectProvider, headerMap } from "./detect";
 
 const providers = Object.keys(adapters) as ProviderId[];
 
-// Headers as the inbox reports them: lowercase names, values as sent.
 async function capturedSample(provider: ProviderId, prefix = "") {
   const adapter = adapters[provider];
   const sample = await adapter.sample();

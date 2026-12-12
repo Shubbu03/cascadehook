@@ -12,9 +12,6 @@ import (
 	"cascadehook/migrations"
 )
 
-// Migrate applies every pending SQL migration from the embedded migrations
-// package. Goose runs each migration in its own transaction and records
-// applied versions in goose_db_version.
 func Migrate(ctx context.Context, databaseURL string, logger *slog.Logger) error {
 	config, err := pgx.ParseConfig(databaseURL)
 	if err != nil {

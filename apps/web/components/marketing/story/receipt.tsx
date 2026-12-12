@@ -17,10 +17,8 @@ function Total({ value, label, suffix = "", show }: { value: number; label: stri
   );
 }
 
-// Phones show only this many of the hidden steps.
 const phoneHiddenSteps = 3;
 
-// The line's last node sits on this card's top edge, so the travelling event lands here.
 export function Receipt() {
   const card = useRef<HTMLDivElement>(null);
   const inView = useInView(card, 0.25);

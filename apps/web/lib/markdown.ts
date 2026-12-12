@@ -12,7 +12,6 @@ function inline(node: ReactNode): string {
     if (typeof child === "string" || typeof child === "number") return String(child);
     if (!isValidElement<ElementProps>(child)) return "";
     const text = inline(child.props.children);
-    // DocsLink takes `path` instead of `href`.
     const href = child.props.href ?? child.props.path;
     if (child.type === "code") return "`" + text + "`";
     if (href) return `[${text}](${absolute(href)})`;
@@ -33,11 +32,8 @@ function flat(text: string) {
   return text.replace(/\s+/g, " ").trim();
 }
 
-// Converts the small set of prose elements used in page content (headings,
-// paragraphs, lists, code blocks, links) without rendering the React tree.
 export function toMarkdown(node: ReactNode): string {
   const blocks: string[] = [];
-  // Runs of text, code, and links between block elements form one paragraph.
   let paragraph: ReactNode[] = [];
   const flush = () => {
     const text = flat(inline(paragraph));

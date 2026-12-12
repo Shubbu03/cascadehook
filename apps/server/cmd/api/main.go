@@ -18,7 +18,6 @@ func main() {
 }
 
 func run() error {
-	// Configuration failures also use structured logging.
 	process.StartLogging("api", os.Stdout)
 	cfg, err := config.LoadAPI()
 	if err != nil {

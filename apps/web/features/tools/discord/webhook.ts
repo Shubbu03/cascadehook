@@ -15,7 +15,6 @@ export type ParsedWebhook = {
   id: string;
   token: string;
   threadId: string;
-  // Set when the pasted URL ended in /slack or /github, which expect another payload format.
   removedSuffix: string;
 };
 
@@ -126,7 +125,6 @@ function isWebURL(value: string) {
   }
 }
 
-// Catches what Discord would reject, so the visitor sees the reason before a round trip.
 export function messageProblems(input: MessageInput): string[] {
   const problems: string[] = [];
   if (!input.content.trim() && !hasEmbed(input)) problems.push("Write a message or add an embed with a title or description. Discord rejects empty messages.");

@@ -46,13 +46,9 @@ export function ProjectWorkspace({
   const project = useQuery(projectQuery(userId, projectId, getToken));
   const section = projectSectionAt(useSelectedLayoutSegments());
   const role = project.data?.role;
-  // Start the open page's request alongside the project lookup instead of
-  // after it; the page picks it up from the cache when it mounts.
   useEffect(() => {
     if (section) void prefetchProjectSection(client, userId, projectId, section, getToken);
   }, [client, userId, projectId, section, getToken]);
-  // Once the project is known, warm the other sections so their first visit
-  // doesn't show a skeleton.
   useEffect(() => {
     if (!role) return;
     const manage = role === "owner" || role === "admin";

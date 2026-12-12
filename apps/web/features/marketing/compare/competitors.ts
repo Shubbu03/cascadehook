@@ -1,17 +1,15 @@
 import { siteName } from "@/lib/site";
 import { count, defaultRetryHours, deliveryLimits, freePlan, monthlyDeliveries, monthlyPrice, paidPlans } from "../limits";
 
-// Update whenever competitor facts are re-checked against their docs and pricing pages.
+
 export const competitorsChecked = "November 28, 2026";
-export const competitorsUpdated = "2026-12-09";
+export const competitorsUpdated = "2026-12-12";
 
 export type Competitor = {
   slug: string;
   name: string;
-  // Shown after the product name in links and breadcrumbs, e.g. "vs Svix".
   linkLabel: string;
   blurb: string;
-  // Trademark holder; set only for third-party products.
   owner?: string;
   chooseThemTitle?: string;
   switchingTitle?: string;
@@ -20,7 +18,6 @@ export type Competitor = {
   description: string;
   summary: string;
   note?: string;
-  // Overrides competitorsChecked when this competitor was re-checked separately.
   checked?: string;
   reasons?: string[];
   faq?: { question: string; answer: string }[];
@@ -57,7 +54,7 @@ const svix: Competitor = {
   blurb: "The most complete service, with a customer portal and SDKs. Cascadehook costs less at 100,000 and 500,000 deliveries a month.",
   metaTitle: `Svix Alternative for Small Teams: ${siteName} vs Svix`,
   title: "A Svix alternative for small teams",
-  description: `Looking for a Svix alternative? ${siteName} vs Svix on price at 100,000 and 500,000 deliveries, retries, signing, portals, and SDKs, plus other Svix alternatives.`,
+  description: `Looking for a Svix alternative? ${siteName} vs Svix on price at 100k and 500k deliveries, retries, signing, portals, and SDKs, plus other Svix alternatives.`,
   summary: `Svix is the most complete webhook sending service: an embeddable customer portal on every plan, SDKs in nine languages, uptime SLAs, and enterprise compliance. ${siteName} does less. It's a REST API with strict endpoint checks and a record of every attempt, starting at ${monthlyPrice(starter)} a month. If your customers need to manage their own endpoints today, choose Svix. If you manage endpoints from your own app and want a smaller bill, ${siteName} fits.`,
   checked: "December 9, 2026",
   reasons: [
@@ -126,7 +123,7 @@ const hookdeck: Competitor = {
   linkLabel: "vs Hookdeck Outpost",
   owner: "Hookdeck",
   blurb: "Open source, delivers to queues and streams, and bills per event. Cascadehook has a flat price and longer history on small plans.",
-  metaTitle: `Hookdeck Outpost Alternative: ${siteName} vs Hookdeck for Sending Webhooks`,
+  metaTitle: `Hookdeck Outpost Alternative: ${siteName} vs Outpost`,
   title: "A Hookdeck Outpost alternative",
   description: `${siteName} vs Hookdeck Outpost for sending webhooks to your customers: pricing, retries, destinations, history, portals, and when Outpost is the better choice.`,
   note: `Hookdeck has two products. Event Gateway receives webhooks from services like Stripe and Shopify; Outpost sends webhooks to your customers. ${siteName} only does the second, so this page compares it with Outpost. If you need to receive webhooks, ${siteName} isn't a replacement for Event Gateway.`,
@@ -252,7 +249,7 @@ const webhookAdmin: Competitor = {
   blurb: "A hosted Standard Webhooks service with a 50,000-message free tier, a customer portal from $20, and inbound webhooks.",
   metaTitle: `Webhook Admin Alternative: ${siteName} vs Webhook Admin`,
   title: "A Webhook Admin alternative",
-  description: `${siteName} vs Webhook Admin for sending webhooks: free tiers, pricing at 100,000 and 500,000 deliveries, retries, portals, and when Webhook Admin is the better choice.`,
+  description: `Webhook Admin alternative? ${siteName} vs Webhook Admin: free tiers, pricing at 100k and 500k deliveries, retries, portals, and when it is the better choice.`,
   summary: `Webhook Admin is a hosted service that signs with Standard Webhooks, like ${siteName}. It gives more away: 50,000 free messages a month, then $20 a month for 500,000 with a customer portal, a static IP, and 30 days of logs. It also receives webhooks from services like Stripe and Shopify. ${siteName} costs less between 50,000 and 100,000 deliveries a month and requires a signed ownership check for every endpoint, but has no portal yet. If you need those features, choose Webhook Admin.`,
   rows: [
     { label: "Hosting", ours: "Hosted", theirs: "Hosted, operated from Japan; self-hosting on Enterprise request" },
@@ -290,9 +287,9 @@ const build: Competitor = {
   name: "Build it yourself",
   linkLabel: "vs building it yourself",
   blurb: "What reliable webhook delivery takes to build and run, and when building it is the right call.",
-  metaTitle: `Build vs Buy Webhooks: Building Webhook Delivery Yourself vs ${siteName}`,
+  metaTitle: `Build vs Buy Webhooks: DIY Webhook Delivery vs ${siteName}`,
   title: "Build webhook delivery yourself, or use a service?",
-  description: "What it takes to build reliable webhook delivery: a durable queue, retries, signing and rotation, SSRF protection, attempt logs, replay, and endpoint verification. When building makes sense.",
+  description: "What building reliable webhook delivery takes: a durable queue, retries, signing, SSRF protection, attempt logs, replay, and when it makes sense.",
   summary: `A first version of webhooks is one HTTP request after a database write. A version your customers can rely on needs a durable queue, retries, signing with secret rotation, SSRF protection, an attempt log, replay, and endpoint verification, plus someone to own it all. Build it if webhooks are core to your product and you have a team to keep it running. Otherwise ${siteName} covers the list, free up to ${monthlyDeliveries(freePlan)} deliveries a month and ${monthlyPrice(starter)} a month after that.`,
   rows: [
     { label: "Durable queue", ours: "Built in. An event and its deliveries are stored in one transaction", theirs: "A job queue such as Sidekiq, BullMQ, or SQS with workers, which you run and monitor" },

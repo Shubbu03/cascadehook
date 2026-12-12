@@ -2,12 +2,12 @@ import { siteName } from "@/lib/site";
 import { competitors } from "./competitors";
 
 export const comparePath = "/compare";
-export const compareUpdated = "2026-11-28";
+export const compareUpdated = "2026-12-12";
 
 export const compareTitle = `Compare ${siteName}`;
 export const compareMetaTitle = `${siteName} vs Svix, Hookdeck, Convoy, Hook0, and Webhook Admin`;
 export const compareDescription =
-  `Side-by-side comparisons of ${siteName} with Svix, Hookdeck Outpost, Convoy, Hook0, Webhook Admin, and building webhook delivery yourself: pricing, retries, signing, and when each one fits.`;
+  `${siteName} compared with Svix, Hookdeck Outpost, Convoy, Hook0, Webhook Admin, and building it yourself: pricing, retries, signing, and when each fits.`;
 export const compareIntro =
   "Each of these ways to send webhooks to your customers wins somewhere. Each page lays out the numbers, says where the other option is the better choice, and covers what switching takes.";
 

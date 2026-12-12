@@ -26,8 +26,6 @@ export function DashboardShell({ children }: { children: React.ReactNode; }) {
   const { projectId, project, organization } = useWorkspaceSelection();
   const router = useRouter();
   const hasOrganization = Boolean(organization.data);
-  // A plan chosen on the pricing page before sign-up resumes once an organization exists,
-  // wherever onboarding lands (it ends on the new project's page).
   useEffect(() => {
     if (!hasOrganization) return;
     const intent = takeIntent();

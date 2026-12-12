@@ -14,7 +14,6 @@ function formatDuration(totalSeconds: number) {
   return `${count} ${unit}${count === 1 ? "" : "s"}`;
 }
 
-// exactBody: the body is known to be the received bytes, so body re-encoding is ruled out.
 export function ResultPanel({ result, exactBody = false }: { result: VerificationResult; exactBody?: boolean }) {
   if (result.status === "invalid-input") {
     return (

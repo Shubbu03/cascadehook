@@ -6,7 +6,6 @@ type TrackNode = { x: number; y: number; top: number; bottom: number; section: H
 
 export const cascadePulseEvent = "cascade:pulse";
 
-// Where the travelling event sits in the viewport while scrolling.
 const viewportAnchor = 0.55;
 // Bezier handle length for a quarter ellipse.
 const kappa = 0.5523;
@@ -27,7 +26,6 @@ function findLength(ys: number[], lens: number[], target: number) {
 
 type Point = { x: number; y: number };
 
-// Segments per bezier when flattening; keeps the polyline within a fraction of a pixel of the drawn curve.
 const curveSteps = 24;
 
 function cubicTo(points: Point[], c1: Point, c2: Point, end: Point) {
@@ -52,7 +50,6 @@ function sampleEvenly(points: Point[], total: number, spacing: number) {
     const to = points[index];
     cumulative.push(cumulative[index - 1] + Math.hypot(to.x - from.x, to.y - from.y));
   }
-  // Scale to the browser's own length so the dash offset still lines up with the drawn path.
   const scale = total / (cumulative[cumulative.length - 1] || 1);
   const steps = Math.max(2, Math.ceil(total / spacing));
   const xs: number[] = [];
@@ -69,14 +66,11 @@ function sampleEvenly(points: Point[], total: number, spacing: number) {
     const to = points[segment];
     lens.push(length);
     xs.push(from.x + (to.x - from.x) * t);
-    // The path only moves down or sideways, so y never decreases.
     ys.push(Math.max(from.y + (to.y - from.y) * t, ys[ys.length - 1] ?? -Infinity));
   }
   return { xs, ys, lens };
 }
 
-// Draws one line through every [data-cascade-node] inside, stepping sideways between sections the way the
-// logo's bars step down, and moves the published event along it with the scroll position.
 export function CascadeTrack({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -113,7 +107,6 @@ export function CascadeTrack({ children }: { children: ReactNode }) {
     let drawn = -1;
     const active: boolean[] = [];
 
-    // Interpolates between samples; snapping to the nearest one moved the event in 6px steps.
     const pointAt = (length: number) => {
       const last = lens.length - 1;
       if (last < 1) return { x: xs[0] ?? 0, y: ys[0] ?? 0 };
@@ -174,8 +167,6 @@ export function CascadeTrack({ children }: { children: ReactNode }) {
           lineTo(to.x, to.y);
           continue;
         }
-        // A rounded step: turn out of the column, run level through the gap between sections, and curve
-        // down into the next marker. The level run sits just above the boundary, below any content.
         const run = Math.min(from.bottom - 8, to.y - 24);
         const direction = Math.sign(dx);
         const rx = Math.min(160, Math.abs(dx) / 2);
@@ -196,8 +187,6 @@ export function CascadeTrack({ children }: { children: ReactNode }) {
       total = basePath.getTotalLength();
       fillPath.style.strokeDasharray = `${total} ${total}`;
       ({ xs, ys, lens } = sampleEvenly(points, total, 6));
-      // Level runs have no vertical extent, so spread each whole crossing over the scroll distance it spans.
-      // Otherwise the event would jump across the page in a single frame.
       scrollYs = ys.slice();
       for (const [top, bottom] of crossings) {
         const first = ys.findIndex((y) => y >= top - 0.5);
@@ -216,7 +205,6 @@ export function CascadeTrack({ children }: { children: ReactNode }) {
       const reduced = reducedQuery.matches;
       const anchor = viewportHeight * viewportAnchor - (originTop - scrollTop);
       const length = reduced ? total : Math.min(total, Math.max(0, findLength(scrollYs, lens, anchor)));
-      // Repaint the line only when it actually grows or shrinks by a visible amount.
       if (Math.abs(length - drawn) < 0.5) return;
       drawn = length;
       fillPath.style.strokeDashoffset = String(total - length);
@@ -317,7 +305,6 @@ export function CascadeTrack({ children }: { children: ReactNode }) {
       <svg ref={svg} aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible">
         <path ref={base} fill="none" strokeWidth={1.5} className="stroke-border" />
       </svg>
-      {/* Its own layer, so redrawing the line while scrolling doesn't repaint the page content around it. */}
       <svg ref={layer} aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible will-change-transform">
         <path ref={fill} fill="none" strokeWidth={2} strokeLinecap="round" className="stroke-accent" />
         <circle ref={comet} r={5} className="fill-accent" style={{ opacity: 0 }} />

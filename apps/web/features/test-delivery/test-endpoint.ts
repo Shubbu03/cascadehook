@@ -66,7 +66,6 @@ async function awaitDelivery(projectId: string, eventId: string, getToken: GetTo
   }
 }
 
-// Earlier test endpoints are replaced so repeated tests don't use up the plan's endpoint allowance.
 export async function runTestDelivery({ project, previous, getToken, onStep, signal }: {
   project: Pick<Project, "id" | "role">;
   previous: Endpoint[];
@@ -117,7 +116,6 @@ export async function runTestDelivery({ project, previous, getToken, onStep, sig
 
     onStep("deliver");
     const delivery = await awaitDelivery(project.id, receipt.id, getToken, signal);
-    // Lets the webhook tester page open this inbox with its live view.
     saveStoredInbox(inbox);
     return { delivery, inbox, seconds: Math.max(1, Math.round((Date.now() - started) / 1000)) };
   } catch (error) {
@@ -127,7 +125,6 @@ export async function runTestDelivery({ project, previous, getToken, onStep, sig
   }
 }
 
-// Frees the endpoint slots held by test endpoints whose inbox has expired.
 export async function removeExpiredTestEndpoints(projectId: string, endpoints: Endpoint[], getToken: () => Promise<string | null>) {
   const now = Date.now();
   const expired = endpoints.filter((endpoint) => isExpiredTestEndpoint(endpoint, now));

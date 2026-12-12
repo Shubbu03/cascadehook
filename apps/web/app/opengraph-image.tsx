@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
 
-// Rendered once at build time and shared by every page under the root segment.
 export const alt = "Cascadehook — Webhooks, taken care of.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";

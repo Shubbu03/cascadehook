@@ -2,7 +2,6 @@ const base32 = "abcdefghijklmnopqrstuvwxyz234567";
 
 export const inboxIdPattern = /^[a-z2-7]{26}$/;
 
-// 16 random bytes (128 bits) as 26 lowercase base32 characters.
 export function newInboxId() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   let bits = 0;

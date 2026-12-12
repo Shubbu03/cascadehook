@@ -67,7 +67,6 @@ func (field *optional[T]) UnmarshalJSON(data []byte) error {
 	return json.Unmarshal(data, &field.Value)
 }
 
-// emptyBody rejects any request body on action routes that take no input.
 func emptyBody(w http.ResponseWriter, r *http.Request) bool {
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1))
 	if err != nil || len(body) != 0 {

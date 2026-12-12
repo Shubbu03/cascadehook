@@ -43,7 +43,6 @@ export function useNotificationActions(
       );
     },
     onSuccess: (item) => {
-      // Patch every cached view before revalidating counts and pagination.
       client.setQueriesData<InfiniteData<Page<InboxNotification>>>(
         { queryKey: [...scope, "list"] },
         (data) => data && ({

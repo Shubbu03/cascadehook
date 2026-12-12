@@ -9,7 +9,6 @@ export default function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const target = suffixed.rewrite(pathname) || (isMarkdownPreferred(request) && negotiated.rewrite(pathname));
   const response = target ? NextResponse.rewrite(new URL(target, request.url)) : NextResponse.next();
-  // The same URL serves HTML or Markdown depending on Accept.
   response.headers.append("Vary", "Accept");
   return response;
 }

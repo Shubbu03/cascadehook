@@ -96,7 +96,6 @@ export function SidebarNavigation({
   const canManage = role === "owner" || role === "admin";
   const billingUrl = organizationId && canManage ? billingHref(organizationId) : undefined;
   const prefetch = usePrefetch();
-  // Usage and billing share one owner/admin page: the plan, this month's usage, and plan changes.
   const billingLink = billingUrl && organizationId && (
     <Link
       href={billingUrl}
