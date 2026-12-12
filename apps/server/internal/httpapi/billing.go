@@ -21,7 +21,6 @@ func (api *api) billingPlans(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, r, 200, map[string]any{"plans": billing.Plans(), "checkout_enabled": api.billing != nil, "founding": api.founding(r.Context())})
 }
 
-// localPrices is best effort: without them the page shows USD list prices, as on the pricing page.
 func (api *api) localPrices(ctx context.Context, country string) map[string]billing.LocalPrice {
 	if api.billing == nil || country == "" {
 		return nil
@@ -63,7 +62,6 @@ func (api *api) foundingOffer(ctx context.Context) (*billing.FoundingOffer, bool
 	return &offer, true
 }
 
-// founding is best effort: without it, pages show list prices.
 func (api *api) founding(ctx context.Context) *billing.FoundingOffer {
 	offer, _ := api.foundingOffer(ctx)
 	return offer
@@ -324,7 +322,6 @@ type billingChange struct {
 	subscription string
 }
 
-// readBillingChange checks the owner, the requested offering, and that the subscription can change.
 func (api *api) readBillingChange(w http.ResponseWriter, r *http.Request, user accounts.User) (billingChange, bool) {
 	var change billingChange
 	if r.Method != http.MethodPost {
@@ -433,7 +430,6 @@ func (api *api) billingChangePlan(w http.ResponseWriter, r *http.Request, user a
 	writeJSON(w, r, 200, map[string]string{"status": status, "url": result.PaymentLink, "payment_id": result.PaymentID})
 }
 
-// billingResume keeps a subscription that is set to cancel at the end of its paid period.
 func (api *api) billingResume(w http.ResponseWriter, r *http.Request, user accounts.User) {
 	if r.Method != http.MethodPost {
 		w.Header().Set("Allow", "POST")

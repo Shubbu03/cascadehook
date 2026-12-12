@@ -1,4 +1,3 @@
-// Package store owns PostgreSQL persistence for the API, worker, and operator commands.
 package store
 
 import (
@@ -10,17 +9,12 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// connectTimeout bounds the startup connectivity check so an unreachable
-// database fails fast instead of hanging in a restart loop.
 const connectTimeout = 5 * time.Second
 
-// Store wraps the pgx connection pool. It is safe for concurrent use.
 type Store struct {
 	pool *pgxpool.Pool
 }
 
-// Open parses the database URL, creates the connection pool, and verifies
-// connectivity once so misconfiguration surfaces at startup.
 func Open(ctx context.Context, databaseURL string) (*Store, error) {
 	config, err := pgxpool.ParseConfig(databaseURL)
 	if err != nil {
@@ -40,7 +34,6 @@ func Open(ctx context.Context, databaseURL string) (*Store, error) {
 	return &Store{pool: pool}, nil
 }
 
-// Close releases all pooled connections. The store must not be used after.
 func (s *Store) Close() {
 	s.pool.Close()
 }

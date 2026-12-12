@@ -21,7 +21,6 @@ const (
 	EnvironmentLive        KeyEnvironment = "live"
 )
 
-// KeyScope limits what a project API key can do. Session callers are not scoped.
 type KeyScope string
 
 const (
@@ -30,7 +29,6 @@ const (
 	ScopeRead    KeyScope = "read"
 )
 
-// Permission is what one request needs from its API key.
 type Permission int
 
 const (

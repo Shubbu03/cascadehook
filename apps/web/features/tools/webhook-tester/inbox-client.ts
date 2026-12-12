@@ -21,7 +21,6 @@ export function loadStoredInbox(): StoredInbox | null {
   try {
     const raw = window.localStorage.getItem(storageKey);
     const parsed: unknown = raw ? JSON.parse(raw) : null;
-    // An inbox about to expire is replaced rather than handed out.
     return isStoredInbox(parsed) && parsed.expiresAt - Date.now() > 5 * 60 * 1000 ? parsed : null;
   } catch {
     return null;
@@ -32,9 +31,7 @@ export function saveStoredInbox(inbox: StoredInbox | null) {
   try {
     if (inbox) window.localStorage.setItem(storageKey, JSON.stringify(inbox));
     else window.localStorage.removeItem(storageKey);
-  } catch {
-    // Without storage the inbox only lasts as long as this tab.
-  }
+  } catch {}
 }
 
 export async function createInbox(base: string): Promise<StoredInbox> {
@@ -53,9 +50,7 @@ export async function createInbox(base: string): Promise<StoredInbox> {
 export async function deleteInbox(base: string, inbox: StoredInbox) {
   try {
     await fetch(`${base}/_api/inboxes/${inbox.inboxId}`, { method: "DELETE", headers: { Authorization: `Bearer ${inbox.token}` } });
-  } catch {
-    // It expires on its own within 24 hours.
-  }
+  } catch {}
 }
 
 export type ConnectionStatus = "connecting" | "live" | "reconnecting" | "gone";
@@ -88,9 +83,7 @@ export function connectInbox(
       if (typeof event.data !== "string" || event.data === "pong") return;
       try {
         onMessage(JSON.parse(event.data) as ServerMessage);
-      } catch {
-        // Ignore malformed frames.
-      }
+      } catch {}
     });
     current.addEventListener("close", (event) => {
       window.clearInterval(pingTimer);

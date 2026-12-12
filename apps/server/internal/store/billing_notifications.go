@@ -13,7 +13,6 @@ import (
 	"cascadehook/internal/notifications"
 )
 
-// billingSnapshot is the part of an organization's billing state that customers are told about.
 type billingSnapshot struct {
 	Subscription string
 	Plan         string

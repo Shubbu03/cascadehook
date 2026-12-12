@@ -6,7 +6,6 @@ import { getMDXComponents } from "@/mdx-components";
 
 type Props = { params: Promise<{ slug?: string[] }> };
 
-// API operation pages are served by app/docs/api/[group]/[operation].
 function guidePage(slug: string[] | undefined) {
   const page = source.getPage(slug);
   return page?.type === "docs" ? page : undefined;

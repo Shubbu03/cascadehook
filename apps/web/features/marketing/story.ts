@@ -1,6 +1,5 @@
 import { deliveryLimits, retryDelaysSeconds } from "./limits";
 
-// One example event followed through the whole landing page, so every chapter shows the same delivery.
 export const storyEvent = {
   id: "01a20d26-0c18-7bd9-8b74-a88a4e527e00",
   type: "invoice.paid",
@@ -11,7 +10,6 @@ export const storyEvent = {
 
 export type StoryEndpoint = { url: string; owner: string; status: number; label: string; duration: number };
 
-// The first endpoint is the one the hero card and chapters 03 to 05 follow.
 export const storyEndpoints: StoryEndpoint[] = [
   { url: "api.yourapp.com/webhooks/billing", owner: "Your billing service", status: 503, label: "Unavailable", duration: 120 },
   { url: "hooks.acme-crm.com/cascadehook", owner: "A customer's CRM", status: 200, label: "OK", duration: 142 },
@@ -25,7 +23,6 @@ export const storyDelivery = {
   signature: "v1,Ofw6uszCI5uqNQG/j/jcRVyGXpeqq+wdod2VWOx8EDk=",
 };
 
-// Waits sit inside the default ±20% jitter around 15s and 60s.
 export const storyAttempts = [
   { at: "10:42:07", status: 503, label: "Unavailable", duration: 120, next: "Retry in 16s" },
   { at: "10:42:23", status: 503, label: "Unavailable", duration: 98, next: "Retry in 61s" },
@@ -42,7 +39,6 @@ function shortDuration(seconds: number) {
 const horizonSeconds = deliveryLimits.windowHours * 3600;
 const logPosition = (seconds: number) => Math.log10(1 + seconds / retryDelaysSeconds[0]) / Math.log10(1 + horizonSeconds / retryDelaysSeconds[0]);
 
-// Attempt offsets from the first try, placed on a log scale so seconds and hours share one line.
 export const retrySchedule = [0, ...retryDelaysSeconds].map((_, index, all) => {
   const offset = all.slice(1, index + 1).reduce((sum, delay) => sum + delay, 0);
   return {
@@ -67,7 +63,6 @@ export const hiddenSteps = [
 const clockSeconds = (time: string) => time.split(":").reduce((total, part) => total * 60 + Number(part), 0);
 const delivered = storyAttempts[storyAttempts.length - 1];
 
-// Totals for the receipt at the end of the story, derived from the example above.
 export const tripTotals = {
   events: 1,
   deliveries: storyEndpoints.length,

@@ -10,7 +10,6 @@ import (
 	"cascadehook/internal/deliveries"
 )
 
-// PoolStats reads local counters without opening a database connection.
 func (s *Store) PoolStats() *pgxpool.Stat {
 	return s.pool.Stat()
 }

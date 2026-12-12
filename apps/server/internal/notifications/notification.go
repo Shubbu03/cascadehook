@@ -1,4 +1,3 @@
-// Package notifications defines the personal inbox within an organization.
 package notifications
 
 import (
@@ -98,7 +97,6 @@ func (update Update) Valid() bool {
 	return update.Read == nil || update.Archived == nil || *update.Read == *update.Archived
 }
 
-// Cursor binds pagination to the organization and the exact list filters.
 type Cursor struct {
 	pagination.Cursor
 	OrganizationID uuid.UUID  `json:"organization_id"`

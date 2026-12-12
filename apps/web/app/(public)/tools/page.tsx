@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/site";
 export const metadata: Metadata = pageMetadata({
   path: "/tools",
   title: "Free Webhook Tools",
-  description: "Free tools for debugging webhooks: a live webhook tester, a Discord webhook tester, and signature verifiers for Standard Webhooks, Stripe, GitHub, Shopify, and Slack.",
+  description: "Free webhook tools: a live webhook tester, a Discord webhook tester, and signature verifiers for Standard Webhooks, Stripe, GitHub, Shopify, and Slack.",
   markdown: true,
 });
 

@@ -219,7 +219,6 @@ func TestReleaseExpiredCheckoutNeedsMatchingSession(t *testing.T) {
 	}
 }
 
-// Billing notices email owners by default; only unchecking the Billing category stops them.
 func TestBillingNoticeEmailsByDefault(t *testing.T) {
 	for _, tc := range []struct {
 		name       string

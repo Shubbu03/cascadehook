@@ -24,7 +24,6 @@ type LifecycleEvent struct {
 	BodyHash  [sha256.Size]byte
 }
 
-// Accept the current and previous endpoint secrets during a controlled rotation.
 func NewWebhook(secrets []string) (*Webhook, error) {
 	if len(secrets) == 0 {
 		return nil, nil

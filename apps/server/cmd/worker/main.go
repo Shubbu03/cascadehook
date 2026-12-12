@@ -27,7 +27,6 @@ func main() {
 }
 
 func run() error {
-	// Configuration failures also use structured logging.
 	process.StartLogging("worker", os.Stdout)
 	cfg, err := config.LoadWorker()
 	if err != nil {

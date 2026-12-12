@@ -1,4 +1,3 @@
-// Package clerk implements the fixed-host Backend API operations used by cleanup.
 package clerk
 
 import (

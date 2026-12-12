@@ -36,7 +36,6 @@ export function NavigationDropdown({
 
   useEffect(() => {
     const element = details.current;
-    // Scroll and resize can fire several times a frame; align at most once per frame, and only while open.
     let frame = 0;
     function schedule() {
       if (frame || !element?.open) return;

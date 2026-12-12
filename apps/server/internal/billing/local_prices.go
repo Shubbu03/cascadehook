@@ -11,8 +11,6 @@ import (
 
 var countryPattern = regexp.MustCompile(`^[A-Z]{2}$`)
 
-// LocalPrice is a plan's recurring price in the customer's currency, after country pricing
-// and before tax and discounts, as Dodo would charge it at checkout.
 type LocalPrice struct {
 	Amount   int    `json:"amount"`
 	Currency string `json:"currency"`

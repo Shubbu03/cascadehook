@@ -58,7 +58,6 @@ export function DocsThemeSwitch() {
   if (!toggleTheme) throw new Error("ThemeTransitionProvider is required.");
 
   const onClick = (event: MouseEvent<HTMLDivElement>) => {
-    // Replace Fumadocs' default crossfade before its button handler runs.
     event.preventDefault();
     event.stopPropagation();
     const { left, top, width, height } = event.currentTarget.getBoundingClientRect();

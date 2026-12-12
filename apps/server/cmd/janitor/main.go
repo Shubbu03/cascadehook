@@ -46,7 +46,6 @@ func run() error {
 	logger := process.Logger("janitor", os.Stderr, cfg.LogLevel)
 	signalCtx, stop := process.SignalContext()
 	defer stop()
-	// Include startup connectivity in the one-shot job's overall budget.
 	ctx, cancel := context.WithTimeout(signalCtx, cfg.Retention.RunTimeout)
 	defer cancel()
 	db, err := store.Open(ctx, cfg.DatabaseURL)

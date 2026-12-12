@@ -1,6 +1,5 @@
 import type { CaptureRecord } from "./capture";
 
-// Slack's challenges are short tokens; the bound keeps the reflected value tiny and printable.
 const challengePattern = /^[\x21-\x7e]{1,256}$/;
 
 // The Events API won't save a request URL until it gets its url_verification challenge back.

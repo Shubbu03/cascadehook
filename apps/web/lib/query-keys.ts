@@ -1,12 +1,9 @@
-// Keys read or invalidated from more than one feature. A key used in a single
-// file stays next to its query.
 export const queryKeys = {
   organizations: (userId: string) => ["organizations", userId] as const,
   organization: (userId: string, organizationId?: string) =>
     ["organization", userId, organizationId] as const,
   projects: (userId: string, organizationId?: string) =>
     ["projects", userId, organizationId] as const,
-  // Prefix of every project detail key for this user.
   projectDetails: (userId: string) => ["project", userId] as const,
   project: (userId: string, projectId?: string) =>
     ["project", userId, projectId] as const,

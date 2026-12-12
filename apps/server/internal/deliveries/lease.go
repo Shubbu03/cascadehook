@@ -1,4 +1,3 @@
-// Package deliveries defines the jobs and lease credentials used by the worker.
 package deliveries
 
 import (

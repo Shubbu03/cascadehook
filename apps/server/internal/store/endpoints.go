@@ -64,15 +64,11 @@ func (s *Store) CreateEndpoint(ctx context.Context, actor auth.Principal, input 
 	return endpoint, nil
 }
 
-// endpointColumns includes subscriptions in the same query to avoid a database
-// round trip per endpoint. Only endpoints already scoped by project are read.
 const endpointFields = `e.id, e.project_id, e.url, e.enabled, e.verified_at, e.created_at, e.updated_at, e.signing_secret IS NOT NULL`
 
 const endpointColumns = endpointFields + `,
 	ARRAY(SELECT event_type FROM endpoint_subscriptions WHERE endpoint_id = e.id ORDER BY event_type)`
 
-// ListEndpoints fetches one extra row so the caller can decide whether a next
-// cursor is needed without a second query.
 func (s *Store) ListEndpoints(ctx context.Context, projectID uuid.UUID, options endpoints.ListOptions) ([]endpoints.Endpoint, error) {
 	if options.Limit < 1 || options.Limit > 100 {
 		return nil, fmt.Errorf("endpoint page limit must be between 1 and 100")

@@ -31,7 +31,6 @@ func TestNotificationPreferencesRejectInvalidRequests(t *testing.T) {
 			request := httptest.NewRequest(http.MethodPatch, "/v1/me/notification-preferences", strings.NewReader(item.body))
 			request.Header.Set("Content-Type", "application/json")
 			response := httptest.NewRecorder()
-			// Invalid input must be rejected before any database operation.
 			api := &api{}
 			api.notificationPreferences(response, request, accounts.User{})
 			if response.Code != item.status {

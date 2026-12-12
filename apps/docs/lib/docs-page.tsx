@@ -33,7 +33,6 @@ export function DocArticle({ page, children }: { page: DocPage; children: ReactN
 export function docMetadata(page: DocPage): Metadata {
   const { title } = page.data;
   const description = metaDescription(page);
-  // Social cards don't apply the layout's title template, so spell it out.
   const fullTitle = `${title} · Cascadehook Docs`;
   return {
     title,
@@ -52,7 +51,8 @@ function metaDescription(page: DocPage) {
   if (!operation) return page.data.description;
   const method = operation.method.toUpperCase();
   const parts = ["GET", "DELETE"].includes(method) ? "Parameters, responses" : "Parameters, request body, responses";
-  return `${page.data.title}: ${method} ${operation.path} in the Cascadehook project API. ${parts}, and the API key scope it requires.`;
+  const lead = `${page.data.title}: ${method} ${operation.path} in the Cascadehook API.`;
+  return [`${lead} ${parts}, and the API key scope it requires.`, `${lead} ${parts}, and required key scope.`, lead].find((text) => text.length <= 160) ?? lead;
 }
 
 // Setting openGraph here drops the inherited file-based image from
@@ -77,7 +77,6 @@ function structuredData(url: string, title: string | undefined, description: str
       url: siteURL + url,
       dateModified: lastModified?.toISOString(),
       inLanguage: "en",
-      // Site name markup belongs on the home page only, so reference it by ID.
       isPartOf: { "@id": siteURL + "/#website" },
       publisher: { "@type": "Organization", "@id": siteURL + "/#organization", name: siteName, url: siteURL },
     },

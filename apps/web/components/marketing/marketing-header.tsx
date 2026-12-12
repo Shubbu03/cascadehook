@@ -17,7 +17,6 @@ export function MarketingHeader({ home = false, showPricing = home }: { home?: b
         {showPricing && <Link href="/pricing">Pricing</Link>}
         <DocsLink path="/docs">Docs</DocsLink>
         <Link href="/support">Support</Link>
-        {/* The badge sits above the link's top-right corner; the margin keeps it clear of the theme switcher. */}
         <Link href="/tools" className="relative mr-3">
           Tools
           <FreeBadge className="absolute top-0.5 left-[calc(100%-4px)]" />

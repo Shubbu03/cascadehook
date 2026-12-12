@@ -24,8 +24,6 @@ type BootstrapResult struct {
 	APIKeyID       uuid.UUID `json:"api_key_id"`
 }
 
-// BootstrapDevelopment creates a fresh organization, project, and API key in
-// one transaction. Repeated calls create independent development accounts.
 func (s *Store) BootstrapDevelopment(ctx context.Context, params BootstrapParams) (BootstrapResult, error) {
 	organizationID, err := uuid.NewV7()
 	if err != nil {

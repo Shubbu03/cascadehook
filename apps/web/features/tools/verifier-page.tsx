@@ -13,7 +13,6 @@ export type VerifierContent = {
   path: string;
   title: string;
   metaTitle: string;
-  // The header developers search for; shown under the H1 and named in the reference.
   signatureHeader: string;
   description: string;
   intro: ReactNode;
@@ -24,7 +23,7 @@ export type VerifierContent = {
 };
 
 export function verifierMetadata(content: VerifierContent): Metadata {
-  return pageMetadata({ path: content.path, title: content.metaTitle, description: content.description, markdown: true });
+  return pageMetadata({ path: content.path, title: content.metaTitle, description: content.description, absoluteTitle: true, markdown: true });
 }
 
 export function VerifierPage({ content }: { content: VerifierContent }) {

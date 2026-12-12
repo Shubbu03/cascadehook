@@ -9,7 +9,6 @@ import { isAuthConfigured } from "@/lib/server/auth";
 
 const clerkHandler = clerkMiddleware();
 
-// Public pages with a Markdown copy under app/md.
 function markdownTarget(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === "/index.md") return "/md";
@@ -32,7 +31,6 @@ export default function middleware(request: NextRequest, event: NextFetchEvent) 
   if (isMarkdownCapable(request.nextUrl.pathname)) {
     const target = markdownTarget(request);
     const response = target ? NextResponse.rewrite(new URL(target, request.url)) : NextResponse.next();
-    // The same URL serves HTML or Markdown depending on Accept.
     response.headers.append("Vary", "Accept");
     return response;
   }

@@ -17,7 +17,6 @@ func main() {
 }
 
 func run() error {
-	// Configuration failures also use structured logging.
 	process.StartLogging("migrate", os.Stdout)
 	cfg, err := config.Load()
 	if err != nil {

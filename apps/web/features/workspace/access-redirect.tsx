@@ -31,7 +31,6 @@ export function AccessRedirectNotice() {
   useEffect(() => {
     if (notice !== accessDeniedNotice) return;
     const destination = new URL(window.location.href);
-    // Consume the current URL so remounts cannot repeat the notification.
     if (destination.searchParams.get(noticeParam) !== accessDeniedNotice) return;
     destination.searchParams.delete(noticeParam);
     window.history.replaceState(

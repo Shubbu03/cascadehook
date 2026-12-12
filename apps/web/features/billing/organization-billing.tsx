@@ -135,7 +135,6 @@ export function OrganizationBilling({ organizationId }: { organizationId: string
     queryKey: queryKeys.organizationUsage(userId, organizationId),
     queryFn: ({ signal }) => apiRequest<Usage>(path + "/usage", getToken, { signal }),
   });
-  // Follows an upgrade payment until Dodo settles it, so a decline is shown instead of silence.
   const payment = useQuery({
     queryKey: ["billing-payment", userId, organizationId, paymentId],
     enabled: Boolean(paymentId),
@@ -212,7 +211,6 @@ export function OrganizationBilling({ organizationId }: { organizationId: string
   const currentPlan = plans.find((plan) => plan.id === state?.plan);
   const canChange = Boolean(state && state.has_subscription && state.status === "active" && !state.cancel_at_period_end);
   const manage = Boolean(data?.can_manage && data.checkout_enabled);
-  // Dodo prices each plan in the customer's currency; USD list prices are the fallback.
   const local = (plan: Plan, chosenInterval: string) => data?.local_prices?.[`${plan.id}:${chosenInterval}`];
   const localCurrency = data?.local_prices ? Object.values(data.local_prices)[0]?.currency : undefined;
   const priceFor = (plan: Plan, chosenInterval: BillingInterval) => {
@@ -229,7 +227,6 @@ export function OrganizationBilling({ organizationId }: { organizationId: string
   })();
   const paymentSucceeded = payment.data?.status === "succeeded";
 
-  // Success notices clear themselves; the return parameters are dropped so a refresh doesn't repeat them.
   useEffect(() => {
     if (!paymentSucceeded && message?.tone !== "success") return;
     const timer = setTimeout(() => {

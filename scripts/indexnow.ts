@@ -34,7 +34,6 @@ async function sitemapURLs() {
       const loc = block.match(/<loc>([^<]+)<\/loc>/)?.[1];
       const lastmod = block.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
       if (!loc) continue;
-      // Pages without a lastmod are only sent with --all, since nothing says they changed.
       if (all || (lastmod && Date.parse(lastmod) >= cutoff)) urls.push(loc);
     }
   }
@@ -55,13 +54,11 @@ if (!live.ok || (await live.text()).trim() !== key) {
   throw new Error(`${keyLocation} is not live with the key yet; deploy the web app first`);
 }
 
-// One request reaches every participating engine. 10,000 URLs per request is the protocol limit.
 const response = await fetch("https://api.indexnow.org/indexnow", {
   method: "POST",
   headers: { "Content-Type": "application/json; charset=utf-8" },
   body: JSON.stringify({ host, key, keyLocation, urlList }),
 });
-// 200 and 202 both mean accepted; 202 means the key is still being validated.
 if (response.status !== 200 && response.status !== 202) {
   throw new Error(`IndexNow rejected the submission: HTTP ${response.status} ${await response.text()}`);
 }

@@ -1,4 +1,3 @@
-// Package worker dispatches leased deliveries through a bounded worker pool.
 package worker
 
 import (
@@ -121,7 +120,6 @@ type pool struct {
 	inFlight int
 }
 
-// dispatch claims and starts work until ctx is canceled or a job fails fatally.
 func (p *pool) dispatch(ctx context.Context) error {
 	poll := time.NewTicker(p.options.PollInterval)
 	defer poll.Stop()
@@ -158,8 +156,6 @@ func (p *pool) dispatch(ctx context.Context) error {
 	return nil
 }
 
-// fill claims batches until the pool is full, the queue has no more due work,
-// or a claim fails. It reports false only when a claim failed.
 func (p *pool) fill(ctx context.Context) bool {
 	options := p.options
 	for p.inFlight < options.Concurrency && ctx.Err() == nil {
@@ -199,7 +195,6 @@ func (p *pool) fill(ctx context.Context) bool {
 	return true
 }
 
-// release returns a claimed job whose destination is already at its limit.
 func (p *pool) release(ctx context.Context, job deliveries.Job) {
 	releaseCtx, cancel := context.WithTimeout(ctx, queueOperationTimeout)
 	started := time.Now()
@@ -226,7 +221,6 @@ func (p *pool) start(job deliveries.Job) {
 	})
 }
 
-// drain waits for active jobs, canceling their requests at the shutdown deadline.
 func (p *pool) drain(cancelWork context.CancelFunc) {
 	drained := make(chan struct{})
 	go func() {

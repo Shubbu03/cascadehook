@@ -15,8 +15,6 @@ export function usePrefersReducedMotion() {
   return useSyncExternalStore(subscribeReduced, () => window.matchMedia(reducedQuery).matches, () => true);
 }
 
-// True once the element's top has risen `rise` of the way up the viewport. A viewport line rather than an
-// intersection ratio keeps the trigger point the same for tall cards and short viewports.
 export function useInView<T extends Element>(ref: RefObject<T | null>, rise = 0.35) {
   const [inView, setInView] = useState(false);
   useEffect(() => {

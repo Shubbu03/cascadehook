@@ -359,7 +359,7 @@
       ],
       "post": {
         "operationId": "verifyEndpoint",
-        "summary": "Verify receiver ownership with a signed challenge",
+        "summary": "Verify endpoint ownership",
         "tags": [
           "Endpoints"
         ],

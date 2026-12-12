@@ -155,7 +155,6 @@ func notificationActionFilters(w http.ResponseWriter, r *http.Request) (uuid.UUI
 }
 
 func notificationFilters(w http.ResponseWriter, r *http.Request, query url.Values) (notifications.Filters, bool) {
-	// url.Values retains the same singular-key and strict UUID parsing as lists.
 	projectID, ok := readUUIDFilter(w, r, query, "project_id")
 	if !ok {
 		return notifications.Filters{}, false

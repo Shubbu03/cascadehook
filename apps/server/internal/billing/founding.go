@@ -26,7 +26,6 @@ func (d discount) open(now time.Time) bool {
 		(d.UsageLimit == nil || d.TimesUsed < *d.UsageLimit)
 }
 
-// FoundingOffer is public: it backs the founding price on the pricing page.
 type FoundingOffer struct {
 	Active    bool `json:"active"`
 	Percent   int  `json:"percent"`
@@ -97,7 +96,6 @@ func (p *Provider) Founding(ctx context.Context, carried int) (FoundingOffer, er
 	if monthly.Cycles != nil {
 		offer.Months = *monthly.Cycles
 	}
-	// Active here means the codes are usable; withSpots also requires a spot left.
 	offer.Active = offer.Percent > 0 && monthly.open(now) && annual.open(now)
 	p.founding.offer, p.founding.used, p.founding.fetched, p.founding.failed = offer, used, now, time.Time{}
 	return withSpots(offer, used), nil

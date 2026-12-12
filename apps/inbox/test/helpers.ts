@@ -5,7 +5,6 @@ export const origin = "https://cascadehook.com";
 export const base = "https://in.example.test";
 
 let ipCounter = 0;
-// Each test gets its own client IP so rate limits don't leak between tests.
 export function freshIp() {
   ipCounter += 1;
   return `203.0.113.${ipCounter % 250}`;

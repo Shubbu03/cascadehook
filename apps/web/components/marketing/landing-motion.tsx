@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 
-// Marks [data-motion] elements visible as they scroll in; the reveal animation itself is CSS on a parent.
 export function useRevealObserver(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const root = ref.current;
@@ -15,12 +14,10 @@ export function useRevealObserver(ref: RefObject<HTMLElement | null>) {
       observer?.disconnect();
       if (motionPreference.matches || !("IntersectionObserver" in window)) return;
 
-      // Reveal as the element's top crosses 90% of the viewport, whatever its height.
       observer = new IntersectionObserver(
         (entries, currentObserver) => {
           for (const entry of entries) {
             if (!entry.isIntersecting && entry.boundingClientRect.top >= window.innerHeight) {
-              // Hidden only while still below the fold, so content never vanishes while someone is looking at it.
               entry.target.setAttribute("data-visible", "false");
               continue;
             }

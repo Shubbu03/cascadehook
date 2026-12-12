@@ -30,8 +30,6 @@ export function organizationsQuery(userId: string, getToken: GetToken) {
           params: { limit: 20, ...(pageParam ? { cursor: pageParam } : {}) },
         },
       );
-      // List rows match the detail response, so an organization opened from
-      // the list doesn't wait on another round trip.
       for (const organization of page.data)
         client.setQueryData(
           queryKeys.organization(userId, organization.id),

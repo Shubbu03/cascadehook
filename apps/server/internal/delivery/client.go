@@ -1,4 +1,3 @@
-// Package delivery owns outbound HTTPS transport for verification and delivery.
 package delivery
 
 import (

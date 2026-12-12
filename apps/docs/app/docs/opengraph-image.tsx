@@ -1,7 +1,6 @@
 import { ImageResponse } from "next/og";
 
 // Lives under app/docs so its URL stays inside the /docs routes this Worker owns.
-// Rendered once at build time and shared by every documentation page.
 export const alt = "Cascadehook Docs — guides, receiver examples, and the API reference";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";

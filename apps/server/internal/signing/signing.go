@@ -1,5 +1,3 @@
-// Package signing creates endpoint credentials, signs exact request bytes,
-// and validates proofs that a receiver knows its configured credential.
 package signing
 
 import (

@@ -13,7 +13,6 @@ export type CaptureRecord = {
   truncated: boolean;
 };
 
-// Added by Cloudflare rather than the sender; the IP and country get their own fields.
 function isEdgeHeader(name: string) {
   return name.startsWith("cf-") || name.startsWith("x-forwarded-") || name === "x-real-ip" || name === "cdn-loop";
 }
@@ -31,7 +30,6 @@ export async function readCapped(body: ReadableStream<Uint8Array> | null, cap = 
     if (received > cap) {
       truncated = true;
       chunks.push(value.subarray(0, value.byteLength - (received - cap)));
-      // Stop reading so an oversized body costs no more than the cap.
       await reader.cancel().catch(() => {});
       break;
     }

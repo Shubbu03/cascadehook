@@ -15,9 +15,6 @@ import { ConnectionError } from "./connection-error";
 import { accountQuery } from "./queries";
 import { useSessionUserId } from "./session";
 
-// Sends accounts that haven't finished onboarding to setup. It runs in the
-// browser so the dashboard's own requests start in parallel with /v1/me
-// instead of waiting for a server round trip to the API.
 export function SetupGate({ children }: { children: React.ReactNode }) {
   const userId = useSessionUserId();
   const { getToken } = useAuth();

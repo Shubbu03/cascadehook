@@ -75,7 +75,6 @@ async function viewerApi(request: Request, env: Env, segments: string[]) {
   const cors = viewerCors(origin);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
 
-  // POST /_api/inboxes
   if (segments.length === 1 && segments[0] === "inboxes") {
     if (request.method !== "POST") return problem(405, "method_not_allowed", { ...cors, Allow: "POST" });
     if (await limited(env.CREATE_LIMIT, clientIp(request))) return problem(429, "rate_limited", { ...cors, "Retry-After": "60" });
@@ -91,7 +90,6 @@ async function viewerApi(request: Request, env: Env, segments: string[]) {
   if (segments[0] !== "inboxes" || !id || !inboxIdPattern.test(id)) return problem(404, "not_found", cors);
   const stub = env.INBOX.get(env.INBOX.idFromName(id));
 
-  // DELETE /_api/inboxes/{id}
   if (segments.length === 2) {
     if (request.method !== "DELETE") return problem(405, "method_not_allowed", { ...cors, Allow: "DELETE" });
     const token = bearer(request);
@@ -100,7 +98,6 @@ async function viewerApi(request: Request, env: Env, segments: string[]) {
     return new Response(null, { status: 204, headers: cors });
   }
 
-  // PUT /_api/inboxes/{id}/signing-secret lets a Cascadehook test endpoint pass its ownership challenge.
   if (segments.length === 3 && segments[2] === "signing-secret") {
     if (request.method !== "PUT") return problem(405, "method_not_allowed", { ...cors, Allow: "PUT" });
     const token = bearer(request);
@@ -116,7 +113,6 @@ async function viewerApi(request: Request, env: Env, segments: string[]) {
     return new Response(null, { status: 204, headers: cors });
   }
 
-  // GET /_api/inboxes/{id}/live
   if (segments.length === 3 && segments[2] === "live") {
     if (request.method !== "GET") return problem(405, "method_not_allowed", { Allow: "GET" });
     if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") return problem(426, "upgrade_required", { Upgrade: "websocket" });
@@ -154,7 +150,6 @@ async function route(request: Request, env: Env) {
       ? new Response(null, { status: 302, headers: { Location: env.TOOL_URL } })
       : text(404, "Not found.\n");
   }
-  // Checked before any Durable Object is touched, so junk paths cost nothing.
   if (!inboxIdPattern.test(first)) return text(404, "Not found.\n");
   return capture(request, env, first, url.pathname.slice(first.length + 1));
 }

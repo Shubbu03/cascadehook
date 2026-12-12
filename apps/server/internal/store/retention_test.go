@@ -7,7 +7,6 @@ import (
 	"cascadehook/internal/retention"
 )
 
-// Every phase's SQL must plan and run against the migrated schema, including the plan-aware cutoffs.
 func TestRetentionPhasesRun(t *testing.T) {
 	s := notificationTestStore(t)
 	reference := time.Now().UTC()

@@ -8,7 +8,6 @@ const TAU = Math.PI * 2;
 const TUNING = {
   rx: 115,
   ry: 85,
-  // How far the ink trails the pointer; fullAt scales with it so the blob grows the same amount while moving.
   follow: 0.2,
   attack: 0.16,
   release: 0.015,
@@ -137,7 +136,6 @@ export function FooterWordmark() {
     halo.current?.setAttribute("d", blobPath(s, true));
   }
 
-  // Pointer events only record coordinates; the box is read once per frame, before any path is written.
   function aim(s: Flow) {
     const box = svg.current?.getBoundingClientRect();
     if (!box?.width) return;

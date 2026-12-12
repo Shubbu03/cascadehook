@@ -1,6 +1,5 @@
 import type { CaptureRecord } from "./capture";
 
-// Matches the Standard Webhooks libraries and the Go sender's receiver guidance.
 const toleranceSeconds = 5 * 60;
 const secretPattern = /^whsec_([A-Za-z0-9+/]{43}=)$/;
 const verificationType = "endpoint.verification";

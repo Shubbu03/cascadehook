@@ -19,7 +19,6 @@ const popular = [
 ];
 
 export default function NotFound() {
-  // Titles and descriptions come from the pages themselves, so they can't drift.
   const pages = popular.flatMap((slug) => source.getPage(slug) ?? []);
   return (
     <div className="flex min-h-screen flex-col">
@@ -30,7 +29,6 @@ export default function NotFound() {
             <span>cascadehook<span className="brand-period">.</span></span>
             <span className="docs-brand-label">docs</span>
           </Link>
-          {/* The main site is a separate Worker, so link to it like the docs layout does. */}
           <a href={siteURL} className="text-sm text-fd-muted-foreground hover:text-fd-foreground">cascadehook.com</a>
         </div>
       </header>

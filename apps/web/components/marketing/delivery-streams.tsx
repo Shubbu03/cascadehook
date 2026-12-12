@@ -4,7 +4,6 @@ const width = 1200;
 const drop = 18;
 const radius = 9;
 
-// A horizontal line that steps down at each x, with rounded corners, like the bars in the logo.
 function stepLine(startY: number, steps: number[]) {
   let y = startY;
   let d = `M0 ${y}`;
@@ -21,7 +20,6 @@ const lines = [
   { d: stepLine(66, [460, 920]), packets: [{ dur: 9, begin: 1 }, { dur: 9, begin: 4 }, { dur: 9, begin: 7 }] },
 ];
 
-// Packets pause partway, as a delivery waits for its retry, then continue as a success.
 const retryPoints = { keyPoints: "0;0.42;0.42;1", keyTimes: "0;0.3;0.62;1" };
 
 export function DeliveryStreams() {

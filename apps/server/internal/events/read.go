@@ -12,7 +12,6 @@ import (
 
 var ErrNotFound = errors.New("event not found")
 
-// Summary omits payload bytes so a bounded list stays small even for large events.
 type Summary struct {
 	ID            uuid.UUID `json:"id"`
 	ProjectID     uuid.UUID `json:"project_id"`

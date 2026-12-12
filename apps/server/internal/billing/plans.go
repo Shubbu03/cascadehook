@@ -1,4 +1,3 @@
-// Package billing defines organization subscriptions and their entitlements.
 package billing
 
 import (

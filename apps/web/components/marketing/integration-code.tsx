@@ -44,7 +44,6 @@ export function IntegrationCode() {
     if (!inView || reduced || sends > 0) return;
     const timer = setTimeout(() => void send(), 500);
     return () => clearTimeout(timer);
-    // Send once, the first time the card is on screen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inView, reduced]);
 

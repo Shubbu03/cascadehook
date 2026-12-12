@@ -99,8 +99,6 @@ func (b *billingSync) reconcile(ctx context.Context) {
 	}
 }
 
-// run catches up anything webhooks missed: rejected activations, abandoned or
-// unreported checkouts, and subscriptions that have not been synced recently.
 func (b *billingSync) run(ctx context.Context) {
 	timer := time.NewTimer(time.Minute)
 	defer timer.Stop()

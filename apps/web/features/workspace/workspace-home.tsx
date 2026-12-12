@@ -17,8 +17,6 @@ export function WorkspaceHome() {
   const userId = useSessionUserId();
   const { organization, organizationId, organizations } = useWorkspaceSelection();
   const { projects: prefetchProjects } = usePrefetch();
-  // Load the project list as soon as the organization ID is known rather than
-  // after its details arrive.
   useEffect(() => {
     if (organizationId) prefetchProjects(organizationId);
   }, [organizationId, prefetchProjects]);

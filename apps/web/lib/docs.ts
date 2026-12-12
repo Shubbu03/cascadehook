@@ -1,5 +1,4 @@
 function configuredDocsURL() {
-  // Production docs share the app's origin, including in older build environments.
   if (process.env.NODE_ENV !== "development") return undefined;
 
   const value = process.env.NEXT_PUBLIC_DOCS_URL?.trim();

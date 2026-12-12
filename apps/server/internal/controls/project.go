@@ -1,4 +1,3 @@
-// Package controls defines operator-owned project suspension state.
 package controls
 
 import (

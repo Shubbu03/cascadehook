@@ -1,5 +1,3 @@
-// Package migrations embeds the SQL migration files so commands can apply
-// them without shipping loose files next to the executable.
 package migrations
 
 import (
@@ -9,12 +7,9 @@ import (
 	"strings"
 )
 
-// FS holds the embedded migration files, applied by store.Migrate.
-//
 //go:embed *.sql
 var FS embed.FS
 
-// LatestVersion returns the highest migration version embedded in this binary.
 func LatestVersion() (int64, error) {
 	entries, err := FS.ReadDir(".")
 	if err != nil {

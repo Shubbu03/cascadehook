@@ -10,9 +10,6 @@ export const statusURL = "https://status.cascadehook.com";
 // app/opengraph-image.tsx, so they reference it directly.
 const socialImage = { url: "/opengraph-image", width: 1200, height: 630, alt: "Cascadehook — Webhooks, taken care of." };
 
-// Page titles are expanded by the root layout's template, but social cards don't
-// use that template, so they get the full title spelled out.
-// Mirrors the visible "Tools / …" trail on public pages.
 export function breadcrumbList(items: { name: string; path: string }[]) {
   return {
     "@type": "BreadcrumbList",
@@ -25,7 +22,6 @@ export function breadcrumbList(items: { name: string; path: string }[]) {
   };
 }
 
-// Served by app/md through middleware.ts.
 function markdownPath(path: string) {
   return path === "/" ? "/index.md" : path + ".md";
 }
