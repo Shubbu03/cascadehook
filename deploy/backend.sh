@@ -34,12 +34,11 @@ if [[ -z "$project" || -z "$instance" || -z "$ssh_user" ]]; then
   printf '%s\n' 'Set GCP_PROJECT_ID, GCP_VM_NAME, and GCP_VM_USER in deploy/.env.backend.' >&2
   exit 1
 fi
-for command in gcloud go shasum; do
+for command in gcloud go shasum docker gzip; do
   command -v "$command" >/dev/null || { printf 'Missing command: %s\n' "$command" >&2; exit 1; }
 done
+docker info >/dev/null 2>&1 || { printf '%s\n' 'Docker is not running. Start Docker Desktop and retry.' >&2; exit 1; }
 
-# git archive ships exactly HEAD, including file deletions. Never silently omit
-# a local backend edit or a newly added migration from the release.
 changes=$(git status --porcelain --untracked-files=normal -- apps/server deploy)
 if [[ -n "$changes" ]]; then
   printf 'Commit or stash your backend/deploy changes before deploying:\n%s\n' "$changes" >&2
@@ -54,6 +53,8 @@ trap 'rm -rf -- "$work"' EXIT
 release="$(date -u +%Y%m%dT%H%M%SZ)-${revision:0:12}-${work##*.}"
 archive="backend-$release.tar.gz"
 runner="backend-$release.sh"
+image_file="backend-$release.image.tar.gz"
+image_tag="cascadehook-server:release-$release"
 git archive --format=tar.gz --output="$work/$archive" "$revision" apps/server deploy
 git show "$revision:deploy/backend-vm.sh" > "$work/$runner"
 checksum=$(shasum -a 256 "$work/$archive")
@@ -63,6 +64,13 @@ tar -xzf "$work/$archive" -C "$work/check"
 printf 'Checking the Go backend at commit %s...\n' "$revision"
 (cd "$work/check/apps/server" && go vet ./... && go test ./...)
 
+printf 'Building the linux/amd64 image for commit %s...\n' "$revision"
+docker buildx build --platform linux/amd64 --provenance=false --sbom=false --load --tag "$image_tag" "$work/check/apps/server"
+docker save "$image_tag" | gzip -1 > "$work/$image_file"
+docker image rm "$image_tag" >/dev/null
+image_checksum=$(shasum -a 256 "$work/$image_file")
+image_checksum=${image_checksum%% *}
+
 remote="$ssh_user@$instance"
 zone=$(gcloud compute instances list --project="$project" --filter="name=$instance" --format='value(zone.basename())')
 if [[ -z "$zone" || "$zone" == *$'\n'* ]]; then
@@ -71,13 +79,11 @@ if [[ -z "$zone" || "$zone" == *$'\n'* ]]; then
 fi
 
 printf 'Uploading commit %s to %s (%s)...\n' "$revision" "$instance" "$zone"
-gcloud compute scp "$work/$archive" "$work/$runner" "$remote:~/" --project="$project" --zone="$zone" --quiet
+gcloud compute scp "$work/$archive" "$work/$image_file" "$work/$runner" "$remote:~/" --project="$project" --zone="$zone" --quiet
 
 status=0
-gcloud compute ssh "$remote" --project="$project" --zone="$zone" --quiet --ssh-flag=-oServerAliveInterval=30 --ssh-flag=-oServerAliveCountMax=10 --command="sudo -n bash \"\$HOME/$runner\" \"\$HOME/$archive\" '$checksum' '$revision' '$release'" || status=$?
+gcloud compute ssh "$remote" --project="$project" --zone="$zone" --quiet --ssh-flag=-oServerAliveInterval=30 --ssh-flag=-oServerAliveCountMax=10 --command="sudo -n bash \"\$HOME/$runner\" \"\$HOME/$archive\" '$checksum' \"\$HOME/$image_file\" '$image_checksum' '$revision' '$release'" || status=$?
 
-# Copy even after a failed migration: the pre-migration backup belongs off the
-# VM as well. A failed copy makes the command fail without changing the release.
 backup_root="$HOME/cascadehook-backups"
 mkdir -p "$backup_root"
 chmod 700 "$backup_root"
