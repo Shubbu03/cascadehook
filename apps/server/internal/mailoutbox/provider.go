@@ -38,6 +38,8 @@ func NewProvider(key string) *Provider {
 			TLSHandshakeTimeout: 3 * time.Second, ResponseHeaderTimeout: 8 * time.Second,
 			MaxConnsPerHost: 2, MaxIdleConns: 2, IdleConnTimeout: 30 * time.Second,
 			MaxResponseHeaderBytes: 16 << 10, ForceAttemptHTTP2: true,
+			// Without pings a silently dead HTTP/2 connection keeps being reused.
+			HTTP2: &http.HTTP2Config{SendPingTimeout: 10 * time.Second, PingTimeout: 5 * time.Second},
 		},
 	}}
 }

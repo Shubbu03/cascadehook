@@ -73,6 +73,7 @@ func New(cfg Config) (*Client, error) {
 				MaxResponseHeaderBytes: 16 << 10,
 				DisableCompression:     true,
 				ForceAttemptHTTP2:      true,
+				HTTP2:                  &http.HTTP2Config{SendPingTimeout: 10 * time.Second, PingTimeout: 5 * time.Second},
 			},
 		},
 	}, nil
