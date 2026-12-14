@@ -43,7 +43,9 @@ func New(target URL) *Monitor {
 	if target == "" {
 		return nil
 	}
-	return &Monitor{url: target, client: &http.Client{Timeout: requestTimeout}, now: time.Now}
+
+	transport := &http.Transport{DisableKeepAlives: true, TLSHandshakeTimeout: 5 * time.Second}
+	return &Monitor{url: target, client: &http.Client{Timeout: requestTimeout, Transport: transport}, now: time.Now}
 }
 
 func (m *Monitor) Mark() {
