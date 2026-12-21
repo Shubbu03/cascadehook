@@ -16,6 +16,7 @@ export function MarketingHeader({ home = false, showPricing = home }: { home?: b
         <a href={howItWorksHref}>How it works</a>
         {showPricing && <Link href="/pricing">Pricing</Link>}
         <DocsLink path="/docs">Docs</DocsLink>
+        <Link href="/guides">Guides</Link>
         <Link href="/support">Support</Link>
         <Link href="/tools" className="relative mr-3">
           Tools

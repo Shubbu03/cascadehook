@@ -33,6 +33,7 @@ export function MobileNav({ howItWorksHref, showPricing }: { howItWorksHref: str
         <DocsLink path="/docs" onClick={close}>
           Docs
         </DocsLink>
+        <Link href="/guides" onClick={close}>Guides</Link>
         <Link href="/support" onClick={close}>Support</Link>
         <Link href="/tools" onClick={close}>
           Tools <FreeBadge className="ml-1.5 align-[2px]" />
