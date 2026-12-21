@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Snippet } from "../code-tabs";
 import type { VerifierContent } from "../verifier-page";
 
@@ -130,19 +131,22 @@ export const stripeContent: VerifierContent = {
       <h3>&ldquo;No signatures found matching the expected signature for payload&rdquo;</h3>
       <p>
         Stripe&apos;s libraries raise this error for every mismatch, so on its own it doesn&apos;t say what&apos;s wrong. One of three inputs is: the raw body, the
-        {" "}<code>Stripe-Signature</code> header, or the endpoint secret. Paste all three above to find out which.
+        {" "}<code>Stripe-Signature</code> header, or the endpoint secret. Paste all three above to find out which, or read the{" "}
+        <Link href="/guides/stripe-no-signatures-found-matching-expected-signature">raw-body fix for each framework</Link>.
       </p>
       <h3>The body was parsed before it was verified</h3>
       <p>
         The most common cause. If <code>express.json()</code> runs before your webhook route, the body is already an object, and serializing it again changes its bytes.
         Register the webhook route with <code>express.raw(&#123; type: &quot;application/json&quot; &#125;)</code> before <code>app.use(express.json())</code>.
         In a Next.js route handler, read <code>await request.text()</code>; in the Pages Router, turn off <code>bodyParser</code> and read the raw buffer.
-        Behind API Gateway, pass the raw body through to your Lambda function.
+        Behind API Gateway, pass the raw body through to your Lambda function. If Stripe&apos;s library says the payload{" "}
+        <Link href="/guides/stripe-webhook-payload-must-be-string-or-buffer">must be provided as a string or a Buffer</Link>, this is why.
       </p>
       <h3>The secret is from a different endpoint</h3>
       <p>
         Every endpoint has its own <code>whsec_</code> secret, and test-mode and live-mode endpoints never share one. <code>stripe listen</code> prints a secret of its own,
-        separate from any Dashboard endpoint, so a secret that works locally fails in production, and the other way around.
+        separate from any Dashboard endpoint, so a secret that works locally fails in production, and the other way around. Newer libraries report this as{" "}
+        <Link href="/guides/stripe-webhook-signing-secret-mismatch">&ldquo;This request may not have originated from Stripe&rdquo;</Link>.
       </p>
       <h3>The secret was changed on its way to the HMAC</h3>
       <p>
@@ -157,7 +161,8 @@ export const stripeContent: VerifierContent = {
       <h3>The timestamp is outside the tolerance</h3>
       <p>
         Stripe&apos;s libraries reject requests signed more than five minutes ago. Every retry is signed again with a fresh timestamp, so this usually means a request was
-        replayed by hand or the server&apos;s clock has drifted. Keep it synced with NTP.
+        replayed by hand or the server&apos;s clock has drifted. Keep it synced with NTP. More in{" "}
+        <Link href="/guides/stripe-timestamp-outside-tolerance-zone">fixing &ldquo;Timestamp outside the tolerance zone&rdquo;</Link>.
       </p>
     </>
   ),

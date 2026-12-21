@@ -45,6 +45,7 @@ const groups: { title: string; items: Item[] }[] = [
       { label: "Shopify HMAC verifier", href: "/tools/shopify-webhook-hmac-verifier", desktopOnly: true },
       { label: "Slack verifier", href: "/tools/slack-request-signature-verifier", desktopOnly: true },
       { label: "Signature schemes compared", href: "/tools/webhook-signature-comparison", desktopOnly: true },
+      { label: "Stripe webhook errors", href: "/guides" },
       { label: "All tools", href: "/tools" },
     ],
   },

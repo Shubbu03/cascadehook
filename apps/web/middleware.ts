@@ -13,18 +13,20 @@ function markdownTarget(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === "/index.md") return "/md";
   if (pathname === "/compare.md") return "/md/compare";
-  if (pathname === "/tools.md" || ((pathname.startsWith("/tools/") || pathname.startsWith("/compare/")) && pathname.endsWith(".md"))) {
+  if (pathname === "/tools.md" || pathname === "/guides.md" || ((pathname.startsWith("/tools/") || pathname.startsWith("/compare/") || pathname.startsWith("/guides/")) && pathname.endsWith(".md"))) {
     return "/md" + pathname.slice(0, -".md".length);
   }
   if (!prefersMarkdown(request.headers.get("accept"))) return undefined;
   if (pathname === "/") return "/md";
   if (pathname === "/compare" || pathname.startsWith("/compare/")) return "/md" + pathname;
   if (pathname === "/tools" || pathname.startsWith("/tools/")) return "/md" + pathname;
+  if (pathname === "/guides" || pathname.startsWith("/guides/")) return "/md" + pathname;
   return undefined;
 }
 
 function isMarkdownCapable(pathname: string) {
-  return pathname === "/" || pathname === "/compare" || pathname === "/compare.md" || pathname.startsWith("/compare/") || pathname === "/tools" || pathname.startsWith("/tools/") || pathname === "/index.md" || pathname === "/tools.md";
+  return pathname === "/" || pathname === "/compare" || pathname === "/compare.md" || pathname.startsWith("/compare/") || pathname === "/tools" || pathname.startsWith("/tools/") || pathname === "/index.md" || pathname === "/tools.md"
+    || pathname === "/guides" || pathname === "/guides.md" || pathname.startsWith("/guides/");
 }
 
 export default function middleware(request: NextRequest, event: NextFetchEvent) {
@@ -48,6 +50,9 @@ export const config = {
     "/tools",
     "/tools.md",
     "/tools/:path*",
+    "/guides",
+    "/guides.md",
+    "/guides/:path*",
     "/login(.*)",
     "/sign-in(.*)",
     "/sign-up(.*)",

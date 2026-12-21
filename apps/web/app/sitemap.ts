@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { competitorPath, competitors, competitorsUpdated } from "@/features/marketing/compare/competitors";
+import { guides, guidesIndexUpdated } from "@/features/guides/content";
+import { guidePath, guidesPath } from "@/features/guides/guide-page";
 import { comparePath, compareUpdated } from "@/features/marketing/compare/content";
 import { pricingPath } from "@/features/marketing/limits";
 import { references, tools, toolsIndexUpdated } from "@/features/tools/catalog";
@@ -23,5 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: siteURL + "/tools", lastModified: toolsIndexUpdated, priority: 0.6 },
     ...tools.map((tool) => ({ url: siteURL + tool.href, lastModified: tool.updated, priority: 0.8 })),
     ...references.map((reference) => ({ url: siteURL + reference.href, lastModified: reference.updated, priority: 0.7 })),
+    { url: siteURL + guidesPath, lastModified: guidesIndexUpdated, priority: 0.6 },
+    ...guides.map((guide) => ({ url: siteURL + guidePath(guide), lastModified: guide.updated, priority: 0.7 })),
   ];
 }

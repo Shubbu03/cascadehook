@@ -1,6 +1,8 @@
 import { ArrowRightIcon, DiscordLogoIcon, GithubLogoIcon, SealCheckIcon, SlackLogoIcon, StripeLogoIcon, TableIcon, TrayArrowDownIcon, WebhooksLogoIcon } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { guides } from "@/features/guides/content";
+import { guidePath, guidesPath } from "@/features/guides/guide-page";
 import { references, tools } from "@/features/tools/catalog";
 import { ProductCallout } from "@/features/tools/tool-page-parts";
 import { pageMetadata } from "@/lib/site";
@@ -65,6 +67,19 @@ export default function Page() {
             </li>
           ))}
         </ul>
+      </section>
+      <section aria-labelledby="guides-heading" className="mt-12">
+        <h2 id="guides-heading" className="text-[13px] font-medium text-muted">Stripe webhook error guides</h2>
+        <ul className="mt-3 grid grid-cols-2 gap-x-8 gap-y-2 max-[53.125rem]:grid-cols-1">
+          {guides.map((guide) => (
+            <li key={guide.slug}>
+              <Link href={guidePath(guide)} className="text-[14px] leading-[1.7] text-foreground underline decoration-input-border underline-offset-[3px] hover:decoration-current">{guide.shortTitle}</Link>
+            </li>
+          ))}
+        </ul>
+        <Link href={guidesPath} className="mt-4 inline-flex min-h-11 items-center gap-2 text-[13px] font-medium text-accent hover:underline hover:underline-offset-4">
+          All guides <ArrowRightIcon size={15} aria-hidden="true" />
+        </Link>
       </section>
       <ProductCallout />
     </div>

@@ -14,11 +14,13 @@ export function CopyButton({
   label = "Copy",
   successMessage = "Copied to clipboard.",
   iconOnly = false,
+  variant = "quiet",
 }: {
   value: string;
   label?: string;
   successMessage?: string;
   iconOnly?: boolean;
+  variant?: "quiet" | "secondary";
 }) {
   const notificationsEnabled = useContext(NotificationContext);
   const [status, setStatus] = useState<"idle" | "copying" | "copied" | "error">("idle");
@@ -60,7 +62,7 @@ export function CopyButton({
   return (
     <Button
       type="button"
-      variant="quiet"
+      variant={variant}
       size="small"
       className={cn(
         "data-[copy-state=copied]:bg-success-subtle data-[copy-state=copied]:text-success data-[copy-state=error]:bg-danger-subtle data-[copy-state=error]:text-danger",
