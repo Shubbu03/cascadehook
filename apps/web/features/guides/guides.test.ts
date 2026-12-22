@@ -33,4 +33,9 @@ describe("guides", () => {
       expect(markdown).toContain("https://cascadehook.com" + guide.tool.href);
     }
   });
+
+  test("Markdown copies keep code blocks fenced with their line breaks", () => {
+    const guide = findGuide("stripe-webhook-request-body-differs")!;
+    expect(guideMarkdown(guide)).toContain("```\nimport hashlib\n\nprint(");
+  });
 });

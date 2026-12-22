@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CodeBlock } from "@/components/code-block";
 import type { Guide } from "../guide-page";
 import { stripeTool } from "./stripe-shared";
 
@@ -46,7 +47,7 @@ export const stripeNoSignaturesFound: Guide = {
       </p>
 
       <h3>Express</h3>
-      <pre><code>{String.raw`// Register the webhook route before app.use(express.json()).
+      <CodeBlock>{String.raw`// Register the webhook route before app.use(express.json()).
 // If express.json() runs first, express.raw() never sees the body.
 app.post("/webhooks/stripe", express.raw({ type: "application/json" }), (req, res) => {
   let event;
@@ -63,10 +64,10 @@ app.post("/webhooks/stripe", express.raw({ type: "application/json" }), (req, re
   res.sendStatus(200);
 });
 
-app.use(express.json());`}</code></pre>
+app.use(express.json());`}</CodeBlock>
 
       <h3>Next.js App Router (route handler)</h3>
-      <pre><code>{String.raw`// app/api/webhooks/stripe/route.ts
+      <CodeBlock>{String.raw`// app/api/webhooks/stripe/route.ts
 export async function POST(request: Request) {
   const body = await request.text(); // not request.json()
   const signature = request.headers.get("stripe-signature");
@@ -78,10 +79,10 @@ export async function POST(request: Request) {
   }
   // Handle event
   return new Response(null, { status: 200 });
-}`}</code></pre>
+}`}</CodeBlock>
 
       <h3>Next.js Pages Router (API route)</h3>
-      <pre><code>{String.raw`// pages/api/webhooks/stripe.ts
+      <CodeBlock>{String.raw`// pages/api/webhooks/stripe.ts
 export const config = { api: { bodyParser: false } };
 
 async function rawBody(req) {
@@ -98,10 +99,10 @@ export default async function handler(req, res) {
   );
   // Handle event
   res.status(200).end();
-}`}</code></pre>
+}`}</CodeBlock>
 
       <h3>NestJS</h3>
-      <pre><code>{String.raw`// main.ts
+      <CodeBlock>{String.raw`// main.ts
 const app = await NestFactory.create(AppModule, { rawBody: true });
 
 // stripe.controller.ts
@@ -109,10 +110,10 @@ const app = await NestFactory.create(AppModule, { rawBody: true });
 handle(@Req() req: RawBodyRequest<Request>, @Headers("stripe-signature") signature: string) {
   const event = this.stripe.webhooks.constructEvent(req.rawBody!, signature, this.secret);
   // Handle event
-}`}</code></pre>
+}`}</CodeBlock>
 
       <h3>Fastify</h3>
-      <pre><code>{String.raw`// Content type parsers are scoped to the plugin, so other routes still get parsed JSON.
+      <CodeBlock>{String.raw`// Content type parsers are scoped to the plugin, so other routes still get parsed JSON.
 fastify.register(async (scope) => {
   scope.addContentTypeParser("application/json", { parseAs: "buffer" }, (_req, body, done) => done(null, body));
   scope.post("/webhooks/stripe", async (request, reply) => {
@@ -124,14 +125,14 @@ fastify.register(async (scope) => {
     // Handle event
     return reply.send();
   });
-});`}</code></pre>
+});`}</CodeBlock>
 
       <h3>Cloudflare Workers, Hono, Deno and Supabase Edge Functions</h3>
       <p>
         These runtimes have Web Crypto instead of Node&apos;s <code>crypto</code>, so use the async method. Calling <code>constructEvent</code> there fails with a different error:{" "}
         <Link href="/guides/stripe-subtlecryptoprovider-synchronous-context">“SubtleCryptoProvider cannot be used in a synchronous context”</Link>.
       </p>
-      <pre><code>{String.raw`app.post("/webhooks/stripe", async (c) => {
+      <CodeBlock>{String.raw`app.post("/webhooks/stripe", async (c) => {
   const body = await c.req.text();
   const event = await stripe.webhooks.constructEventAsync(
     body,
@@ -142,10 +143,10 @@ fastify.register(async (scope) => {
   );
   // Handle event
   return c.body(null, 200);
-});`}</code></pre>
+});`}</CodeBlock>
 
       <h3>Flask</h3>
-      <pre><code>{String.raw`@app.post("/webhooks/stripe")
+      <CodeBlock>{String.raw`@app.post("/webhooks/stripe")
 def stripe_webhook():
     payload = request.get_data()  # bytes, before request.json
     signature = request.headers.get("Stripe-Signature")
@@ -154,10 +155,10 @@ def stripe_webhook():
     except stripe.SignatureVerificationError:
         return "Invalid signature", 400
     # Handle event
-    return "", 200`}</code></pre>
+    return "", 200`}</CodeBlock>
 
       <h3>Django</h3>
-      <pre><code>{String.raw`@csrf_exempt
+      <CodeBlock>{String.raw`@csrf_exempt
 @require_POST
 def stripe_webhook(request):
     try:
@@ -169,10 +170,10 @@ def stripe_webhook(request):
     except stripe.SignatureVerificationError:
         return HttpResponse(status=400)
     # Handle event
-    return HttpResponse(status=200)`}</code></pre>
+    return HttpResponse(status=200)`}</CodeBlock>
 
       <h3>FastAPI</h3>
-      <pre><code>{String.raw`@app.post("/webhooks/stripe")
+      <CodeBlock>{String.raw`@app.post("/webhooks/stripe")
 async def stripe_webhook(request: Request):
     payload = await request.body()  # not await request.json()
     try:
@@ -182,10 +183,10 @@ async def stripe_webhook(request: Request):
     except stripe.SignatureVerificationError:
         raise HTTPException(status_code=400, detail="Invalid signature")
     # Handle event
-    return {}`}</code></pre>
+    return {}`}</CodeBlock>
 
       <h3>Go (net/http)</h3>
-      <pre><code>{String.raw`func stripeWebhook(w http.ResponseWriter, r *http.Request) {
+      <CodeBlock>{String.raw`func stripeWebhook(w http.ResponseWriter, r *http.Request) {
 	payload, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 65536))
 	if err != nil {
 		http.Error(w, "read error", http.StatusServiceUnavailable)
@@ -199,7 +200,7 @@ async def stripe_webhook(request: Request):
 	}
 	_ = event // Handle event
 	w.WriteHeader(http.StatusOK)
-}`}</code></pre>
+}`}</CodeBlock>
 
       <h2>2. The signing secret belongs to a different endpoint</h2>
       <p>If the body is raw and verification still fails, check the secret. Each of these has its own <code>whsec_</code> value:</p>

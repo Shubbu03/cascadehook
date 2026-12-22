@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CodeBlock } from "@/components/code-block";
 import type { Guide } from "../guide-page";
 import { stripeTool } from "./stripe-shared";
 
@@ -37,7 +38,7 @@ export const stripeNoSignatureHeader: Guide = {
         Stripe sends <code>Stripe-Signature</code>, but how you read it depends on the framework. Node lowercases every incoming header name, so{" "}
         <code>req.headers[&quot;Stripe-Signature&quot;]</code> is always <code>undefined</code>.
       </p>
-      <pre><code>{String.raw`// Node, Express, Next.js Pages Router: plain object, lowercase keys
+      <CodeBlock>{String.raw`// Node, Express, Next.js Pages Router: plain object, lowercase keys
 req.headers["stripe-signature"]
 req.get("Stripe-Signature")             // Express: case-insensitive
 
@@ -45,13 +46,13 @@ req.get("Stripe-Signature")             // Express: case-insensitive
 request.headers.get("stripe-signature")
 
 // AWS Lambda: HTTP APIs lowercase header names; REST APIs keep them as sent
-event.headers["stripe-signature"] ?? event.headers["Stripe-Signature"]`}</code></pre>
-      <pre><code>{String.raw`# Django
+event.headers["stripe-signature"] ?? event.headers["Stripe-Signature"]`}</CodeBlock>
+      <CodeBlock>{String.raw`# Django
 request.headers.get("Stripe-Signature")       # case-insensitive
 request.META.get("HTTP_STRIPE_SIGNATURE")     # the WSGI name
 
 # Flask and FastAPI: case-insensitive
-request.headers.get("Stripe-Signature")`}</code></pre>
+request.headers.get("Stripe-Signature")`}</CodeBlock>
 
       <h2>2. The arguments are in the wrong order</h2>
       <p>

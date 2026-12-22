@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CodeBlock } from "@/components/code-block";
 import type { Guide } from "../guide-page";
 import { stripeTool } from "./stripe-shared";
 
@@ -36,13 +37,13 @@ export const stripeBodyDiffers: Guide = {
       <p>
         Add this check temporarily, at the start of the webhook handler and again just before verification. It prints only a hash suffix, never the body, so it&apos;s safe to log.
       </p>
-      <pre><code>{String.raw`import { createHash } from "node:crypto";
+      <CodeBlock>{String.raw`import { createHash } from "node:crypto";
 
 const suffix = (body) => createHash("sha256").update(body).digest("hex").slice(-8);
-console.log("stripe body sha256 ends in", suffix(rawBody));`}</code></pre>
-      <pre><code>{String.raw`import hashlib
+console.log("stripe body sha256 ends in", suffix(rawBody));`}</CodeBlock>
+      <CodeBlock>{String.raw`import hashlib
 
-print("stripe body sha256 ends in", hashlib.sha256(raw_body).hexdigest()[-8:])`}</code></pre>
+print("stripe body sha256 ends in", hashlib.sha256(raw_body).hexdigest()[-8:])`}</CodeBlock>
       <p>
         If the suffix already differs at the top of your handler, the change happened before your code: in middleware, the framework or the infrastructure in front of it. If
         it matches there but not at the verification call, the change is in your own code.
