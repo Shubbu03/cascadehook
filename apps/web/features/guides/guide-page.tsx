@@ -35,7 +35,7 @@ export const providers: Record<GuideProvider, { name: string; owner: string }> =
 export const guidesPath = "/guides";
 export const guidePath = (guide: Pick<Guide, "slug">) => `${guidesPath}/${guide.slug}`;
 
-export const guideProse = `${prose} [&_h2]:text-[19px] [&_h2]:font-medium [&_h2]:leading-[1.35] [&_h2]:tracking-[-.015em] [&_h2:not(:first-child)]:mt-11 [&_h2+p]:mt-2.5 [&_h3+pre]:mt-2.5 [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-[3px]`;
+export const guideProse = `${prose} [&_h2]:text-[19px] [&_h2]:font-medium [&_h2]:leading-[1.35] [&_h2]:tracking-[-.015em] [&_h2:not(:first-child)]:mt-11 [&_h2+p]:mt-2.5 [&_h3+[data-ui~='code-block']]:mt-2.5 [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-[3px]`;
 
 export function formatGuideDate(date: string) {
   return new Date(date + "T00:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });

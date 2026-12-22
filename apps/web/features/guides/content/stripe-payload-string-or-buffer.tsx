@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CodeBlock } from "@/components/code-block";
 import type { Guide } from "../guide-page";
 import { stripeTool } from "./stripe-shared";
 
@@ -44,33 +45,33 @@ export const stripePayloadStringOrBuffer: Guide = {
         help if it comes after: by then the stream has been read and <code>req.body</code> is already the parsed object. Pick one of these.
       </p>
       <h3>Register the webhook route first</h3>
-      <pre><code>{String.raw`app.post("/webhooks/stripe", express.raw({ type: "application/json" }), stripeWebhook);
+      <CodeBlock>{String.raw`app.post("/webhooks/stripe", express.raw({ type: "application/json" }), stripeWebhook);
 
 // Everything registered after this line gets parsed JSON as usual.
-app.use(express.json());`}</code></pre>
+app.use(express.json());`}</CodeBlock>
       <h3>Skip the JSON parser for the webhook path</h3>
-      <pre><code>{String.raw`const json = express.json();
+      <CodeBlock>{String.raw`const json = express.json();
 app.use((req, res, next) => (req.originalUrl === "/webhooks/stripe" ? next() : json(req, res, next)));
 
-app.post("/webhooks/stripe", express.raw({ type: "application/json" }), stripeWebhook);`}</code></pre>
+app.post("/webhooks/stripe", express.raw({ type: "application/json" }), stripeWebhook);`}</CodeBlock>
       <h3>Keep a copy of the raw bytes while parsing</h3>
-      <pre><code>{String.raw`app.use(express.json({
+      <CodeBlock>{String.raw`app.use(express.json({
   verify: (req, _res, buf) => {
     req.rawBody = buf; // the exact bytes, kept alongside the parsed body
   },
 }));
 
 // In the handler:
-stripe.webhooks.constructEvent(req.rawBody, req.headers["stripe-signature"], secret);`}</code></pre>
+stripe.webhooks.constructEvent(req.rawBody, req.headers["stripe-signature"], secret);`}</CodeBlock>
 
       <h2>NestJS</h2>
       <p>NestJS parses JSON by default. Turn on raw body support and read <code>req.rawBody</code> in the webhook controller:</p>
-      <pre><code>{String.raw`const app = await NestFactory.create(AppModule, { rawBody: true });
+      <CodeBlock>{String.raw`const app = await NestFactory.create(AppModule, { rawBody: true });
 
 @Post("webhooks/stripe")
 handle(@Req() req: RawBodyRequest<Request>, @Headers("stripe-signature") signature: string) {
   return this.stripe.webhooks.constructEvent(req.rawBody!, signature, this.secret);
-}`}</code></pre>
+}`}</CodeBlock>
 
       <h2>Next.js</h2>
       <p>

@@ -1,4 +1,5 @@
 import { Children, Fragment, isValidElement, type ReactNode } from "react";
+import { CodeBlock } from "@/components/code-block";
 import { siteURL } from "@/lib/site";
 
 type ElementProps = { children?: ReactNode; href?: string; path?: string };
@@ -63,6 +64,7 @@ export function toMarkdown(node: ReactNode): string {
         break;
       }
       case "pre":
+      case CodeBlock:
         blocks.push("```\n" + raw(children).trim() + "\n```");
         break;
       default:
@@ -73,7 +75,7 @@ export function toMarkdown(node: ReactNode): string {
   return blocks.filter(Boolean).join("\n\n");
 }
 
-const blockTypes = new Set<unknown>([Fragment, "h2", "h3", "h4", "p", "ul", "ol", "div", "pre"]);
+const blockTypes = new Set<unknown>([Fragment, "h2", "h3", "h4", "p", "ul", "ol", "div", "pre", CodeBlock]);
 
 export function markdownResponse(body: string, canonicalPath: string) {
   return new Response(body.trim() + "\n", {

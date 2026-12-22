@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CodeBlock } from "@/components/code-block";
 import type { Guide } from "../guide-page";
 import { stripeTool } from "./stripe-shared";
 
@@ -37,7 +38,7 @@ export const stripeSubtleCrypto: Guide = {
 
       <h2>The fix, runtime by runtime</h2>
       <h3>Supabase Edge Functions and Deno</h3>
-      <pre><code>{String.raw`import Stripe from "npm:stripe";
+      <CodeBlock>{String.raw`import Stripe from "npm:stripe";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!);
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
@@ -57,14 +58,14 @@ Deno.serve(async (request) => {
   } catch {
     return new Response("Invalid signature", { status: 400 });
   }
-});`}</code></pre>
+});`}</CodeBlock>
       <p>
         Supabase checks a JWT on every Edge Function request by default, and Stripe doesn&apos;t send one, so deliveries get a 401 before your code runs. Deploy the webhook
         function with JWT verification turned off (<code>supabase functions deploy your-function --no-verify-jwt</code>); the Stripe signature is the authentication.
       </p>
 
       <h3>Cloudflare Workers</h3>
-      <pre><code>{String.raw`export default {
+      <CodeBlock>{String.raw`export default {
   async fetch(request, env) {
     const stripe = new Stripe(env.STRIPE_SECRET_KEY);
     const event = await stripe.webhooks.constructEventAsync(
@@ -77,10 +78,10 @@ Deno.serve(async (request) => {
     // Handle event
     return new Response(null, { status: 200 });
   },
-};`}</code></pre>
+};`}</CodeBlock>
 
       <h3>Next.js route on the Edge runtime</h3>
-      <pre><code>{String.raw`export const runtime = "edge";
+      <CodeBlock>{String.raw`export const runtime = "edge";
 
 export async function POST(request: Request) {
   const event = await stripe.webhooks.constructEventAsync(
@@ -90,7 +91,7 @@ export async function POST(request: Request) {
   );
   // Handle event
   return new Response(null, { status: 200 });
-}`}</code></pre>
+}`}</CodeBlock>
       <p>
         On the default Node.js runtime, the synchronous <code>constructEvent</code> works too. If you don&apos;t need the Edge runtime for this route, removing{" "}
         <code>runtime = &quot;edge&quot;</code> is another fix.

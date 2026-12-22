@@ -1,3 +1,4 @@
+import { CodeBlock } from "@/components/code-block";
 import type { Guide } from "../guide-page";
 import { stripeTool } from "./stripe-shared";
 
@@ -50,15 +51,15 @@ export const stripeTimestampTolerance: Guide = {
 
       <h2>4. Your tests use a fixed header</h2>
       <p>A fixture with a hard-coded <code>Stripe-Signature</code> passes on the day you write it and fails five minutes later. Generate the header when the test runs:</p>
-      <pre><code>{String.raw`// Node
+      <CodeBlock>{String.raw`// Node
 const header = stripe.webhooks.generateTestHeaderString({ payload, secret });
-const event = stripe.webhooks.constructEvent(payload, header, secret);`}</code></pre>
-      <pre><code>{String.raw`# Python
+const event = stripe.webhooks.constructEvent(payload, header, secret);`}</CodeBlock>
+      <CodeBlock>{String.raw`# Python
 header = stripe.WebhookSignature.generate_signature_header(payload, secret)
-event = stripe.Webhook.construct_event(payload, header, secret)`}</code></pre>
-      <pre><code>{String.raw`// Go
+event = stripe.Webhook.construct_event(payload, header, secret)`}</CodeBlock>
+      <CodeBlock>{String.raw`// Go
 signed := webhook.GenerateTestSignedPayload(&webhook.UnsignedPayload{Payload: payload, Secret: secret})
-event, err := webhook.ConstructEvent(signed.Payload, signed.Header, signed.Secret)`}</code></pre>
+event, err := webhook.ConstructEvent(signed.Payload, signed.Header, signed.Secret)`}</CodeBlock>
 
       <h2>Should you raise the tolerance?</h2>
       <p>
