@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Snippet } from "../code-tabs";
 import type { VerifierContent } from "../verifier-page";
 
@@ -81,7 +82,8 @@ export const githubContent: VerifierContent = {
       <h3>The body was parsed before it was verified</h3>
       <p>
         GitHub signs the exact payload bytes. Middleware such as <code>express.json()</code> hands you an object, and serializing it again rarely reproduces those bytes.
-        Read the raw body, verify it, then parse it. Payloads can contain Unicode, so handle the bytes as UTF-8.
+        Read the raw body, verify it, then parse it. Payloads can contain Unicode, so handle the bytes as UTF-8. If Octokit reports this, see{" "}
+        <Link href="/guides/github-webhook-signature-does-not-match">&ldquo;signature does not match event payload and secret&rdquo;</Link>.
       </p>
       <h3>The webhook sends form data</h3>
       <p>

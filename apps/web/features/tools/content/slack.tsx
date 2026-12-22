@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Snippet } from "../code-tabs";
 import type { VerifierContent } from "../verifier-page";
 
@@ -103,7 +104,8 @@ export const slackContent: VerifierContent = {
       <p>
         Slash commands and interactive components arrive as <code>application/x-www-form-urlencoded</code>, and Slack signs those raw bytes with their percent-escapes.
         Once a framework parses the form into fields, the signed bytes are gone. In Flask, call <code>request.get_data()</code> before reading <code>request.form</code>;
-        in Express, use <code>express.raw(&#123; type: &quot;*/*&quot; &#125;)</code> on the route.
+        in Express, use <code>express.raw(&#123; type: &quot;*/*&quot; &#125;)</code> on the route. There&apos;s code for each framework in{" "}
+        <Link href="/guides/slack-failed-to-verify-authenticity-signature-mismatch">fixing &ldquo;signature mismatch&rdquo;</Link>.
       </p>
       <h3>The interactivity payload was taken out of the form</h3>
       <p>
@@ -123,7 +125,8 @@ export const slackContent: VerifierContent = {
       <h3>The request is too old</h3>
       <p>
         Reject requests whose timestamp is more than five minutes from your clock, to block replays. A signature that verifies here but fails in your app may just be a request
-        captured earlier. Keep your clock synced with NTP.
+        captured earlier. Keep your clock synced with NTP. More in{" "}
+        <Link href="/guides/slack-request-timestamp-stale">fixing stale request errors</Link>.
       </p>
       <h3>Something already read the body</h3>
       <p>

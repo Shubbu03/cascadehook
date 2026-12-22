@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/json-ld";
 import { ProductCallout, prose, textLink } from "@/features/tools/tool-page-parts";
 import { breadcrumbList, pageMetadata, siteName, siteURL } from "@/lib/site";
 
-export type GuideProvider = "stripe";
+export type GuideProvider = "stripe" | "standard-webhooks" | "github" | "slack" | "shopify";
 
 export type Guide = {
   slug: string;
@@ -28,8 +28,51 @@ export type Guide = {
   related: string[];
 };
 
-export const providers: Record<GuideProvider, { name: string; owner: string }> = {
-  stripe: { name: "Stripe", owner: "Stripe, Inc." },
+type Provider = {
+  // Heads the provider's section on /guides and its breadcrumb.
+  label: string;
+  // Goes before "error" or "errors" in a sentence.
+  topic: string;
+  // A tool icon name.
+  icon: string;
+  notice: string;
+};
+
+const trademark = (name: string, owner: string, quoted: string) =>
+  `${name} is a trademark of ${owner}. ${siteName} isn't affiliated with or endorsed by ${name}. Error messages are quoted from ${quoted}.`;
+
+// Order is the order of the sections on /guides.
+export const providers: Record<GuideProvider, Provider> = {
+  stripe: {
+    label: "Stripe webhooks",
+    topic: "Stripe webhook",
+    icon: "stripe",
+    notice: trademark("Stripe", "Stripe, Inc", "Stripe's open-source libraries"),
+  },
+  "standard-webhooks": {
+    label: "Standard Webhooks and Svix",
+    topic: "Standard Webhooks",
+    icon: "webhooks",
+    notice: `Svix and Clerk are trademarks of their respective owners. ${siteName} isn't affiliated with or endorsed by either. Error messages are quoted from the open-source Standard Webhooks, Svix and Clerk libraries.`,
+  },
+  github: {
+    label: "GitHub webhooks",
+    topic: "GitHub webhook",
+    icon: "github",
+    notice: trademark("GitHub", "GitHub, Inc", "the open-source Octokit and go-github libraries"),
+  },
+  slack: {
+    label: "Slack requests",
+    topic: "Slack request",
+    icon: "slack",
+    notice: trademark("Slack", "Slack Technologies, LLC", "Slack's open-source Bolt frameworks and the slack-go library"),
+  },
+  shopify: {
+    label: "Shopify webhooks",
+    topic: "Shopify webhook",
+    icon: "shopify",
+    notice: trademark("Shopify", "Shopify Inc", "Shopify's open-source libraries"),
+  },
 };
 
 export const guidesPath = "/guides";
@@ -46,7 +89,7 @@ export function guideMetadata(guide: Guide): Metadata {
 }
 
 export function guideAiPrompt(guide: Guide) {
-  return `Read ${siteURL}${guidePath(guide)}.md and use it to fix this ${providers[guide.provider].name} webhook error in my code.`;
+  return `Read ${siteURL}${guidePath(guide)}.md and use it to fix this ${providers[guide.provider].topic} error in my code.`;
 }
 
 export function GuidePage({ guide, related, markdown }: { guide: Guide; related: Guide[]; markdown: string }) {
@@ -62,7 +105,7 @@ export function GuidePage({ guide, related, markdown }: { guide: Guide; related:
         url: siteURL + path,
         dateModified: guide.updated,
         inLanguage: "en",
-        about: provider.name + " webhooks",
+        about: provider.label,
         publisher: { "@type": "Organization", "@id": siteURL + "/#organization", name: siteName, url: siteURL },
       },
       breadcrumbList([{ name: "Guides", path: guidesPath }, { name: guide.shortTitle, path }]),
@@ -76,7 +119,7 @@ export function GuidePage({ guide, related, markdown }: { guide: Guide; related:
         <nav aria-label="Breadcrumb" className="text-[13px] leading-[1.6]">
           <Link href={guidesPath} className="text-muted underline decoration-input-border underline-offset-[3px] hover:text-foreground hover:decoration-current">Guides</Link>
           <span className="text-muted" aria-hidden="true"> / </span>
-          <span className="text-accent">{provider.name} webhooks</span>
+          <span className="text-accent">{provider.label}</span>
         </nav>
         <h1 className="mt-2 text-[clamp(26px,3.2vw,36px)] font-medium leading-[1.2] tracking-[-.035em] wrap-break-word">{guide.title}</h1>
         <p className="mt-3 text-muted text-[13px] leading-[1.6]">
@@ -118,7 +161,7 @@ export function GuidePage({ guide, related, markdown }: { guide: Guide; related:
 
         {related.length > 0 && (
           <nav aria-labelledby="related-heading" className="mt-12">
-            <h2 id="related-heading" className="text-[13px] font-medium text-muted">Related {provider.name} webhook errors</h2>
+            <h2 id="related-heading" className="text-[13px] font-medium text-muted">Related {provider.topic} errors</h2>
             <ul className="mt-3 grid gap-2">
               {related.map((item) => (
                 <li key={item.slug}>
@@ -130,10 +173,10 @@ export function GuidePage({ guide, related, markdown }: { guide: Guide; related:
         )}
       </div>
 
-      <ProductCallout standardWebhooks={false} />
+      <ProductCallout standardWebhooks={guide.provider === "standard-webhooks"} />
 
       <p className="mt-10 text-muted text-[12px] leading-[1.6]">
-        {provider.name} is a trademark of {provider.owner.replace(/\.$/, "")}. {siteName} isn&apos;t affiliated with or endorsed by {provider.name}. Error messages are quoted from {provider.name}&apos;s open-source libraries.
+        {provider.notice}
       </p>
     </article>
   );

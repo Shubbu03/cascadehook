@@ -1,7 +1,7 @@
 import { freePlanLine } from "@/features/marketing/limits";
 import { toMarkdown } from "@/lib/markdown";
 import { siteName, siteURL } from "@/lib/site";
-import { guides, relatedGuides } from "./content";
+import { guideGroups, relatedGuides } from "./content";
 import { type Guide, guidePath, guidesPath, providers } from "./guide-page";
 
 export function guideMarkdown(guide: Guide) {
@@ -22,7 +22,7 @@ export function guideMarkdown(guide: Guide) {
       `- [All webhook error guides](${siteURL}${guidesPath}.md)`,
       `- [${siteName}](${siteURL}/index.md) sends webhooks signed with Standard Webhooks, retries failures for up to 72 hours, and keeps every attempt for replay. ${freePlanLine}`,
     ].join("\n"),
-    `${provider.name} is a trademark of ${provider.owner.replace(/\.$/, "")}. ${siteName} isn't affiliated with or endorsed by ${provider.name}. Error messages are quoted from ${provider.name}'s open-source libraries.`,
+    provider.notice,
   ].join("\n\n");
 }
 
@@ -30,11 +30,10 @@ export function guidesIndexMarkdown() {
   return [
     "# Webhook error guides",
     "Fixes for the exact errors webhook libraries throw, with the cause and working code for each framework.",
-    "## Stripe",
-    guides
-      .filter((guide) => guide.provider === "stripe")
-      .map((guide) => `- [${guide.shortTitle}](${siteURL}${guidePath(guide)}.md): ${guide.description}`)
-      .join("\n"),
+    ...guideGroups.flatMap((group) => [
+      `## ${group.label}`,
+      group.guides.map((guide) => `- [${guide.shortTitle}](${siteURL}${guidePath(guide)}.md): ${guide.description}`).join("\n"),
+    ]),
     "## Tools",
     `Free signature verifiers and a live webhook tester are listed at [webhook tools](${siteURL}/tools.md).`,
   ].join("\n\n");

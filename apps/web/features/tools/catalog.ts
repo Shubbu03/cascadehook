@@ -23,7 +23,7 @@ export const tools = [
     description: "Check a Standard Webhooks signature and find out why it fails: a re-encoded body, the wrong key encoding, a stale timestamp, and more.",
     tags: ["Standard Webhooks", "HMAC-SHA256", "Runs in your browser"],
     icon: "webhooks",
-    updated: "2026-12-12",
+    updated: "2026-12-22",
   },
   {
     href: "/tools/stripe-webhook-signature-verifier",
@@ -39,7 +39,7 @@ export const tools = [
     description: "Check X-Hub-Signature-256 against your webhook secret, including legacy SHA-1 signatures and form-encoded payloads.",
     tags: ["GitHub", "X-Hub-Signature-256", "Runs in your browser"],
     icon: "github",
-    updated: "2026-12-12",
+    updated: "2026-12-22",
   },
   {
     href: "/tools/shopify-webhook-hmac-verifier",
@@ -47,7 +47,7 @@ export const tools = [
     description: "Check X-Shopify-Hmac-Sha256 against your app's client secret and find out why the HMAC doesn't match.",
     tags: ["Shopify", "HMAC-SHA256", "Runs in your browser"],
     icon: "shopify",
-    updated: "2026-12-12",
+    updated: "2026-12-22",
   },
   {
     href: "/tools/slack-request-signature-verifier",
@@ -55,7 +55,7 @@ export const tools = [
     description: "Check X-Slack-Signature for slash commands, interactivity, and Events API requests, form-encoded bodies included.",
     tags: ["Slack", "X-Slack-Signature", "Runs in your browser"],
     icon: "slack",
-    updated: "2026-12-12",
+    updated: "2026-12-22",
   },
 ] as const;
 
@@ -68,4 +68,4 @@ export const references = [
   },
 ] as const;
 
-export const toolsIndexUpdated = "2026-12-18";
+export const toolsIndexUpdated = "2026-12-22";
