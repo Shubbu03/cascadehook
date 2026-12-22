@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { siteName } from "@/lib/site";
 import type { Snippet } from "../code-tabs";
 import type { VerifierContent } from "../verifier-page";
@@ -130,7 +131,8 @@ export const standardWebhooksContent: VerifierContent = {
       <h3>The body was parsed before it was verified</h3>
       <p>
         The most common cause. Middleware such as <code>express.json()</code> turns the body into an object, and serializing it again changes key order, spacing, or number formatting.
-        Verify the exact raw bytes first, then parse.
+        Verify the exact raw bytes first, then parse. The Svix and Standard Webhooks libraries report this as{" "}
+        <Link href="/guides/standard-webhooks-no-matching-signature-found">&ldquo;No matching signature found&rdquo;</Link>.
       </p>
       <h3>The secret is used as text</h3>
       <p>Passing the <code>whsec_…</code> string straight to your HMAC function uses its characters as the key. Strip the prefix and Base64-decode it first.</p>
@@ -139,7 +141,10 @@ export const standardWebhooksContent: VerifierContent = {
       <h3>The header is compared as a whole</h3>
       <p>The header can hold more than one signature. Split it on spaces and accept the request if any <code>v1</code> entry matches.</p>
       <h3>The timestamp is out of range</h3>
-      <p>Clock drift, or testing with a request captured earlier, fails the tolerance check even when the signature is correct. Keep your clock synced with NTP.</p>
+      <p>
+        Clock drift, or testing with a request captured earlier, fails the tolerance check even when the signature is correct. Keep your clock synced with NTP. More in{" "}
+        <Link href="/guides/standard-webhooks-message-timestamp-too-old">fixing &ldquo;Message timestamp too old&rdquo;</Link>.
+      </p>
     </>
   ),
   snippets,

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Snippet } from "../code-tabs";
 import type { VerifierContent } from "../verifier-page";
 
@@ -73,6 +74,7 @@ export const shopifyContent: VerifierContent = {
         Shopify signs the raw body. If <code>express.json()</code> or another parser runs first, the body you hash is a re-serialized copy.
         Use <code>express.raw(&#123; type: &quot;application/json&quot; &#125;)</code> on the webhook route, or read the raw body before your framework parses it.
         Apps built from Shopify&apos;s templates can call <code>authenticate.webhook(request)</code>, which verifies the HMAC for you.
+        If that&apos;s what fails, see <Link href="/guides/shopify-webhook-hmac-validation-failed">&ldquo;Webhook HMAC validation failed&rdquo;</Link>.
       </p>
       <h3>The wrong secret</h3>
       <p>

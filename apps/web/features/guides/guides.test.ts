@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { tools } from "@/features/tools/catalog";
-import { findGuide, guides } from "./content";
-import { guideMarkdown } from "./markdown";
+import { findGuide, guideGroups, guides } from "./content";
+import { guideMarkdown, guidesIndexMarkdown } from "./markdown";
 
 describe("guides", () => {
   test("slugs are unique and URL-safe", () => {
@@ -19,6 +19,16 @@ describe("guides", () => {
         expect(findGuide(slug)).toBeDefined();
       }
     }
+  });
+
+  test("every guide is listed under its provider", () => {
+    const index = guidesIndexMarkdown();
+    expect(guideGroups.flatMap((group) => group.guides)).toHaveLength(guides.length);
+    for (const group of guideGroups) {
+      expect(group.guides.length).toBeGreaterThan(0);
+      expect(index).toContain(`## ${group.label}`);
+    }
+    for (const guide of guides) expect(index).toContain(`/guides/${guide.slug}.md`);
   });
 
   test("updated dates are ISO days", () => {
