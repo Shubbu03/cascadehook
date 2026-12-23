@@ -1,12 +1,14 @@
 import Link from "next/link";
+import { SantaHat } from "@/components/holiday";
 
-export function Brand({ href = "/dashboard" }: { href?: "/" | "/dashboard" | null; }) {
+export function Brand({ href = "/dashboard", festive = false }: { href?: "/" | "/dashboard" | null; festive?: boolean }) {
   const content = (
     <>
-      <span className={"flex flex-col w-7.25 gap-1 [&_span]:block [&_span]:w-4.75 [&_span]:h-1.25 [&_span]:rounded-[1px] [&_span]:bg-accent in-data-[ui~='sidebar-brand']:transform-[scale(0.85)] in-data-[ui~='sidebar-brand']:origin-[left_center] in-data-[ui~='sidebar-brand']:-mr-1 [&_span:nth-child(2)]:ml-1.25 [&_span:nth-child(3)]:ml-2.5 [[data-ui~='dashboard-shell'][data-collapsed=true]_[data-ui~='dashboard-sidebar']_&]:origin-center [[data-ui~='dashboard-shell'][data-collapsed=true]_[data-ui~='dashboard-sidebar']_&]:mr-0"} aria-hidden="true">
+      <span className={"relative flex flex-col w-7.25 gap-1 [&_span]:block [&_span]:w-4.75 [&_span]:h-1.25 [&_span]:rounded-[1px] [&_span]:bg-accent in-data-[ui~='sidebar-brand']:transform-[scale(0.85)] in-data-[ui~='sidebar-brand']:origin-[left_center] in-data-[ui~='sidebar-brand']:-mr-1 [&_span:nth-child(2)]:ml-1.25 [&_span:nth-child(3)]:ml-2.5 [[data-ui~='dashboard-shell'][data-collapsed=true]_[data-ui~='dashboard-sidebar']_&]:origin-center [[data-ui~='dashboard-shell'][data-collapsed=true]_[data-ui~='dashboard-sidebar']_&]:mr-0"} aria-hidden="true">
         <span />
         <span />
         <span />
+        {festive && <SantaHat />}
       </span>
       <span>
         cascadehook<span className="text-accent">.</span>
