@@ -125,6 +125,17 @@ export const stripeContent: VerifierContent = {
   description:
     "Free Stripe webhook signature checker. Paste the Stripe-Signature header, signing secret, and raw body to see why verification fails. Runs in your browser.",
   intro: "Check a Stripe-Signature header against your endpoint's signing secret and see exactly why verification fails. Nothing you paste leaves your browser.",
+  answer: {
+    question: "How does Stripe webhook signature verification use the raw body and timestamp?",
+    text: (
+      <p>
+        Stripe signs the timestamp, a period, and the raw request body with HMAC-SHA256, so pass <code>constructEvent</code> the body exactly as received, before any JSON parsing.
+        Its libraries also reject signatures more than 5 minutes old by default; pass a tolerance in seconds to change that. The official docs cover{" "}
+        <a href="https://docs.stripe.com/webhooks#verify-events">verifying events</a> and{" "}
+        <a href="https://docs.stripe.com/webhooks#replay-attacks">timestamp tolerance</a>.
+      </p>
+    ),
+  },
   trademark: { name: "Stripe", owner: "Stripe, Inc." },
   failures: (
     <>

@@ -31,7 +31,7 @@ export const tools = [
     description: "Check a Stripe-Signature header and find out why it fails: a parsed body, the wrong endpoint secret, test vs live mode, and more.",
     tags: ["Stripe", "Stripe-Signature", "Runs in your browser"],
     icon: "stripe",
-    updated: "2026-12-18",
+    updated: "2026-12-23",
   },
   {
     href: "/tools/github-webhook-signature-verifier",
