@@ -7,7 +7,7 @@ import { prose } from "@/components/styles";
 export const metadata: Metadata = pageMetadata({
   path: "/support",
   title: "Support",
-  description: "Get help with Cascadehook setup, your account, or an unsuccessful webhook delivery.",
+  description: "Contact Cascadehook support for help with setup, your account, or a failed webhook delivery. See which IDs to include and where to check service status.",
 });
 
 export default function Page() {

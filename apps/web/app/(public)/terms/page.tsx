@@ -7,7 +7,7 @@ import { prose } from "@/components/styles";
 export const metadata: Metadata = pageMetadata({
   path: "/terms",
   title: "Terms of use",
-  description: "The terms that govern use of Cascadehook, an independently operated webhook delivery service.",
+  description: "The terms for using Cascadehook, a webhook delivery service: your account and data, permitted use, plans and limits, paid subscriptions, and availability.",
 });
 
 export default function Page() {
