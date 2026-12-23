@@ -16,6 +16,8 @@ export type VerifierContent = {
   signatureHeader: string;
   description: string;
   intro: ReactNode;
+  // Answers a question the page already gets search impressions for.
+  answer?: { question: string; text: ReactNode };
   failures: ReactNode;
   snippets: Snippet[];
   howItWorks: ReactNode;
@@ -39,6 +41,13 @@ export function VerifierPage({ content }: { content: VerifierContent }) {
     <div>
       <JsonLd data={structuredData} />
       <ToolHeader title={content.title} intro={content.intro} header={content.signatureHeader} />
+
+      {content.answer && (
+        <section aria-labelledby="answer-heading" className="mt-8 max-w-185 border-l-2 border-solid border-accent pl-5">
+          <h2 id="answer-heading" className="text-[15px] font-medium">{content.answer.question}</h2>
+          <div className="mt-1.5 text-muted text-[14px] leading-[1.8] [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-[3px] [&_code]:font-mono [&_code]:text-[12.5px] [&_code]:text-foreground">{content.answer.text}</div>
+        </section>
+      )}
 
       <section aria-label="Verifier" className="mt-8">
         <SignatureVerifier provider={content.provider} />

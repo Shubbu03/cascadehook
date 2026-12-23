@@ -16,6 +16,7 @@ export function verifierMarkdown(content: VerifierContent) {
     `# ${content.title}`,
     toMarkdown(content.intro),
     `The interactive verifier is at ${siteURL}${content.path}. It runs in the browser, so nothing pasted into it is sent anywhere.`,
+    ...(content.answer ? [`## ${content.answer.question}`, toMarkdown(content.answer.text)] : []),
     "## Why verification fails",
     toMarkdown(content.failures),
     "## Verification code",
