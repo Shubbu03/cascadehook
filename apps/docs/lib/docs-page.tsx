@@ -46,13 +46,13 @@ export function docMetadata(page: DocPage): Metadata {
 // Operation descriptions in the OpenAPI file are written for agents and start
 // with scope rules, which make poor search snippets.
 function metaDescription(page: DocPage) {
-  if (page.type !== "openapi") return page.data.description;
+  if (page.type !== "openapi") return page.data.metaDescription ?? page.data.description;
   const operation = page.data.getOpenAPIPageProps().operations?.[0];
   if (!operation) return page.data.description;
   const method = operation.method.toUpperCase();
   const parts = ["GET", "DELETE"].includes(method) ? "Parameters, responses" : "Parameters, request body, responses";
-  const lead = `${page.data.title}: ${method} ${operation.path} in the Cascadehook API.`;
-  return [`${lead} ${parts}, and the API key scope it requires.`, `${lead} ${parts}, and required key scope.`, lead].find((text) => text.length <= 160) ?? lead;
+  const lead = `${page.data.title}: ${method} ${operation.path} in the Cascadehook webhook API.`;
+  return [`${lead} ${parts}, and the API key scope it requires.`, `${lead} ${parts}, and required key scope.`, `${lead} ${parts}.`, lead].find((text) => text.length <= 160) ?? lead;
 }
 
 // Setting openGraph here drops the inherited file-based image from

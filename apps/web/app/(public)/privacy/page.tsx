@@ -6,7 +6,7 @@ import { prose } from "@/components/styles";
 export const metadata: Metadata = pageMetadata({
   path: "/privacy",
   title: "Privacy policy",
-  description: "How Cascadehook processes account, endpoint, event, and delivery data while delivering webhooks.",
+  description: "How Cascadehook handles account, endpoint, event, and delivery data: what is processed and why, service providers, retention, deletion, and your choices.",
 });
 
 export default function Page() {

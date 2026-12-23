@@ -1,6 +1,7 @@
 ---
 title: Verify webhook signatures
 description: Authenticate the raw request body before accepting a webhook.
+metaDescription: "Verify Cascadehook webhook signatures: compute HMAC-SHA256 over the ID, timestamp, and raw body, compare in constant time, and reject old timestamps."
 ---
 
 To verify a Cascadehook webhook, compute HMAC-SHA256 over

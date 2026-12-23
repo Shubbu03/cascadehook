@@ -6,7 +6,7 @@ import { supportEmail } from "@/lib/support";
 export const metadata: Metadata = pageMetadata({
   path: "/refunds",
   title: "Refunds and cancellation",
-  description: "Cascadehook refunds: a full refund within seven days of your first purchase, and how to cancel future renewals.",
+  description: "Cascadehook refunds and cancellation: get a full refund within seven days of your first purchase, and see how renewals and cancelling a subscription work.",
 });
 export default function Page() {
   return (

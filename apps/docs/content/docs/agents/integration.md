@@ -1,6 +1,7 @@
 ---
 title: Agent integration protocol
 description: The complete project API workflow for coding agents, from identity checks to a confirmed delivery.
+metaDescription: "The full Cascadehook workflow for coding agents: confirm the project, register and verify an endpoint, publish an event, and check that it was delivered."
 ---
 
 Cascadehook delivers outbound webhooks for an application. The application
