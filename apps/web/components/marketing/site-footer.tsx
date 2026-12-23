@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Brand } from "@/components/brand";
 import { DocsLink } from "@/components/docs-link";
+import { FooterSnowman } from "@/components/holiday";
 import { competitorPath, competitors } from "@/features/marketing/compare/competitors";
 import { statusURL } from "@/lib/site";
 import { supportEmail } from "@/lib/support";
@@ -85,7 +86,7 @@ export function SiteFooter() {
     <footer className="overflow-hidden border-t border-solid border-border">
       <div className={`${container} flex justify-between gap-x-16 gap-y-12 pt-24 max-[80rem]:flex-col max-[53.125rem]:pt-18 max-[37.5rem]:gap-y-9 max-[37.5rem]:pt-12`}>
         <div className="min-w-0 shrink-0">
-          <span className="block w-fit zoom-[1.35] max-[37.5rem]:zoom-[1.15]"><Brand href={null} /></span>
+          <span className="block w-fit zoom-[1.35] max-[37.5rem]:zoom-[1.15]"><Brand href={null} festive /></span>
           <p className="mt-5 max-w-70 text-muted text-[14px] leading-[1.7]">Outbound webhooks, taken care of. Signed, retried, and on the record.</p>
         </div>
         <div className="grid grid-cols-[repeat(5,max-content)] gap-x-[clamp(32px,3.5vw,64px)] gap-y-12 max-[80rem]:justify-between max-[56rem]:grid-cols-3 max-[56rem]:justify-normal max-[37.5rem]:grid-cols-2 max-[37.5rem]:gap-x-6 max-[37.5rem]:gap-y-9">
@@ -102,7 +103,10 @@ export function SiteFooter() {
 
       <div className="relative mt-20 max-[37.5rem]:mt-10 max-[37.5rem]:pb-10">
         <div className="px-[clamp(12px,2vw,28px)]"><DeliveryStreams /></div>
-        <FooterWordmark />
+        <div className="relative">
+          <FooterWordmark />
+          <FooterSnowman />
+        </div>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-background from-35% to-transparent pt-10 max-[37.5rem]:pt-6">
           <div className={`${container} flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-5 font-mono text-[11px] text-muted max-[37.5rem]:pb-4`}>
             <span>© 2026 Cascadehook</span>
