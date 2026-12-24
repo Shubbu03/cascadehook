@@ -47,7 +47,7 @@ export const tools = [
     description: "Check X-Shopify-Hmac-Sha256 against your app's client secret and find out why the HMAC doesn't match.",
     tags: ["Shopify", "HMAC-SHA256", "Runs in your browser"],
     icon: "shopify",
-    updated: "2026-12-22",
+    updated: "2026-12-24",
   },
   {
     href: "/tools/slack-request-signature-verifier",

@@ -9,7 +9,7 @@ export const shopifyHmacFailed: Guide = {
   metaTitle: "Fix Shopify “Webhook HMAC validation failed” (invalid_hmac, 401)",
   description:
     "Why Shopify webhooks fail with “Webhook HMAC validation failed”, invalid_hmac or a 401: a parsed body, hex instead of Base64, the wrong secret, or webhooks created in the store admin. Fixes for app templates, Express, Next.js and Flask.",
-  updated: "2026-12-22",
+  updated: "2026-12-24",
   libraries: "@shopify/shopify-api, @shopify/shopify-app-react-router, @shopify/shopify-app-remix",
   messages: [
     { source: "App templates (React Router, Remix), with a 401 response", text: "Webhook HMAC validation failed" },
@@ -110,12 +110,12 @@ def shopify_webhook():
       <ul>
         <li><strong>Use the client secret</strong> from your app&apos;s settings, usually stored as <code>SHOPIFY_API_SECRET</code>. The client ID (API key) and Admin API access tokens, which start with <code>shpat_</code>, don&apos;t sign webhooks.</li>
         <li><strong>Check that it&apos;s the same app.</strong> Development and production apps have different secrets, and the webhook is signed with the secret of the app that subscribed to it.</li>
-        <li><strong>Remember recent rotations.</strong> After you rotate the secret, Shopify can take up to an hour to start signing with the new one. Accept both until then.</li>
+        <li><strong>Remember recent rotations.</strong> The old secret stays active until you revoke it, and Shopify signs webhooks with the oldest active one. Accept both until you&apos;ve revoked the old secret and nothing verifies with it anymore; the switch can take up to an hour.</li>
       </ul>
 
       <h2>4. The webhook was created in the store admin</h2>
       <p>
-        Webhooks added under Settings → Notifications belong to the store, not to an app, and the <strong>Send test notification</strong> button there has the same limitation. Developers
+        Webhooks added under Settings → Notifications → Webhooks belong to the store, not to an app, and <strong>Send test</strong> in a webhook&apos;s menu there has the same limitation. Developers
         report that they&apos;re signed with the key shown on that page. Verify them with that key, or subscribe through your app instead.
       </p>
       <p>

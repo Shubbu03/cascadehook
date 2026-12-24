@@ -28,7 +28,7 @@ export const shopify: Adapter = {
   commonCauses: [
     "The secret isn't the app's client secret. App webhooks are signed with the client secret from the app's settings, not the API key or an access token.",
     "The webhook was created in the store admin (Settings → Notifications) rather than by an app. Those deliveries are reportedly signed with the key shown on that page instead of an app's client secret.",
-    "The client secret was rotated recently. Shopify can take up to an hour to start signing with the new one.",
+    "The client secret was rotated recently. Shopify signs with the oldest secret you haven't revoked, so try the old one too.",
     "The body isn't the exact raw bytes Shopify sent. Copy it from the raw request, not from a parsed object.",
   ],
 

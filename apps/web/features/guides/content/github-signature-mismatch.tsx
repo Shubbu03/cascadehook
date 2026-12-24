@@ -10,7 +10,7 @@ export const githubSignatureMismatch: Guide = {
   metaTitle: "Fix GitHub Webhook “signature does not match event payload and secret”",
   description:
     "Why Octokit says “signature does not match event payload and secret” for a GitHub webhook: a parsed body, a Buffer instead of a string, form-encoded payloads, or the wrong secret. Fixes for Express, Next.js, Flask and Go.",
-  updated: "2026-12-22",
+  updated: "2026-12-24",
   libraries: "@octokit/webhooks, go-github",
   messages: [
     { source: "Node.js (@octokit/webhooks)", text: "[@octokit/webhooks] signature does not match event payload and secret" },
@@ -152,7 +152,8 @@ def github_webhook():
 
       <h2>Test the fix</h2>
       <p>
-        Open the webhook&apos;s settings, go to <strong>Recent Deliveries</strong> and click <strong>Redeliver</strong>. That page also shows the headers and payload GitHub sent and the
+        Open the webhook&apos;s settings, go to <strong>Recent deliveries</strong>, click a delivery&apos;s ID, then click <strong>Redeliver</strong>. For a GitHub App, the list is under{" "}
+        <strong>Advanced</strong> in the app&apos;s settings. GitHub only lists deliveries from the past 3 days. Each delivery also shows the headers and payload GitHub sent and the
         response your server returned. To test your code without GitHub, use the published test values on the{" "}
         <Link href="/tools/github-webhook-signature-verifier">GitHub verifier</Link> page.
       </p>
