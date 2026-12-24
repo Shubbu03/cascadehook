@@ -14,7 +14,7 @@ const pages = [
   { path: pricingPath, updated: "2026-12-23", priority: 0.8 },
   { path: "/support", updated: "2026-12-23", priority: 0.5 },
   { path: "/terms", updated: "2026-12-23", priority: 0.2 },
-  { path: "/privacy", updated: "2026-12-23", priority: 0.2 },
+  { path: "/privacy", updated: "2026-12-24", priority: 0.2 },
   { path: "/refunds", updated: "2026-12-23", priority: 0.2 },
 ];
 

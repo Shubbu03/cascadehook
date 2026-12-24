@@ -13,7 +13,7 @@ export default function Page() {
   return (
     <article className={prose}>
       <h1>Privacy policy</h1>
-      <p>Effective November 30, 2026. This policy describes how Cascadehook, independently operated from India, processes information while providing webhook delivery.</p>
+      <p>Effective December 24, 2026. This policy describes how Cascadehook, independently operated from India, processes information while providing webhook delivery.</p>
       <h2>Information we process</h2>
       <ul>
         <li>Account identifiers, authentication information supplied by Clerk, organization memberships, and profile details needed for account and invitation features.</li>
@@ -32,6 +32,9 @@ export default function Page() {
       <p>Account and organization deletion request background cleanup. Provider records and backups may persist under their retention policies. Email us for questions about support-message retention or deletion.</p>
       <h2>Webhook tester</h2>
       <p>The free webhook tester at /tools/webhook-tester stores the requests sent to each temporary URL so the browser that created it can show them: method, path, query string, headers, body, source IP address, and country. They are stored on Cloudflare infrastructure kept separate from the webhook delivery service, and the URL and its requests are deleted 24 hours after creation, or earlier when you delete them. Request contents are not logged. Signing secrets entered for signature checks stay in your browser and are never sent or saved. When you send a test delivery from the dashboard, the test endpoint&apos;s signing secret is stored with its temporary URL so the tester can answer the ownership challenge, and is deleted with it. Use the tester only for test data.</p>
+      <h2>Website analytics</h2>
+      <p>We use Microsoft Clarity on our public pages, such as the homepage, pricing, guides, and comparisons, to see how visitors use them and improve them. Clarity records page views, clicks, scrolling, and mouse movement, and turns them into session replays and heatmaps. It also receives technical details such as browser, device, approximate location, and the page that linked to us. Text typed into form fields is masked. Clarity does not run on the sign-in pages, the dashboard, the webhook tester, or the individual webhook tools.</p>
+      <p>Clarity uses first-party and third-party cookies, and Microsoft uses some of the third-party cookies for advertising. Microsoft handles this data under the <a href="https://www.microsoft.com/privacy/privacystatement">Microsoft Privacy Statement</a>. Blocking cookies or scripts from clarity.ms does not affect Cascadehook.</p>
       <h2>Browser storage</h2>
       <p>Authentication uses Clerk-managed session mechanisms. Cascadehook also stores preferences such as theme choice. When you arrive from another site, a first-party cookie keeps a coarse source label, such as “google” or “chatgpt”, for 90 days, without the referring address. If you then create an organization, that label is saved with it so we can see which channels bring customers. Application code does not save project API keys or signing secrets in browser storage. The webhook tester keeps its temporary URL and private viewing key in local storage until the URL expires.</p>
       <h2>Your choices and contact</h2>

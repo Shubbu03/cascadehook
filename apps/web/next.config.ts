@@ -30,16 +30,17 @@ const clerkOrigin = clerkFrontendOrigin();
 const turnstileOrigin = "https://challenges.cloudflare.com";
 const cloudflareBeaconOrigin = "https://static.cloudflareinsights.com";
 const cloudflareInsightsOrigin = "https://cloudflareinsights.com";
+const clarityOrigins = "https://*.clarity.ms https://c.bing.com";
 
 // No nonces: cacheComponents prerenders static shells, which cannot carry a
 // per-request nonce, so inline scripts need 'unsafe-inline'.
 const contentSecurityPolicy = [
   "default-src 'self'",
-  ["script-src 'self' 'unsafe-inline'", isDev && "'unsafe-eval'", clerkOrigin, turnstileOrigin, cloudflareBeaconOrigin],
+  ["script-src 'self' 'unsafe-inline'", isDev && "'unsafe-eval'", clerkOrigin, turnstileOrigin, cloudflareBeaconOrigin, clarityOrigins],
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://img.clerk.com",
+  `img-src 'self' data: blob: https://img.clerk.com ${clarityOrigins}`,
   "font-src 'self'",
-  ["connect-src 'self'", apiOrigin, inboxOrigin, inboxSocketOrigin, clerkOrigin, "https://clerk-telemetry.com", cloudflareInsightsOrigin, "https://discord.com", isDev && "ws:"],
+  ["connect-src 'self'", apiOrigin, inboxOrigin, inboxSocketOrigin, clerkOrigin, "https://clerk-telemetry.com", cloudflareInsightsOrigin, clarityOrigins, "https://discord.com", isDev && "ws:"],
   `frame-src ${turnstileOrigin}`,
   "worker-src 'self' blob:",
   "object-src 'none'",

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Suspense } from "react";
 import { AcquisitionTracker } from "@/components/acquisition-tracker";
+import { Clarity } from "@/components/clarity";
 import { ThemeProvider } from "@/components/theme-provider";
 import { siteName, siteURL } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
@@ -57,6 +59,7 @@ export default function RootLayout({
         </a>
         <ThemeProvider>{children}</ThemeProvider>
         <AcquisitionTracker />
+        <Suspense fallback={null}><Clarity /></Suspense>
       </body>
     </html>
   );
