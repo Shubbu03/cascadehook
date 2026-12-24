@@ -88,7 +88,7 @@ export const shopifyContent: VerifierContent = {
       </p>
       <h3>The secret was just rotated</h3>
       <p>
-        After you rotate the client secret, Shopify can take up to an hour to start signing with the new one. Accept both secrets until the change has taken effect.
+        The old secret stays active until you revoke it, and Shopify signs webhooks with the oldest active one. Accept both until you&apos;ve revoked the old secret and nothing verifies with it anymore; the switch can take up to an hour.
       </p>
       <h3>The HMAC is compared as hex</h3>
       <p>
