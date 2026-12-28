@@ -5,6 +5,7 @@ import {
   type NextRequest,
 } from "next/server";
 import { prefersMarkdown } from "@/lib/negotiation";
+import { isMissingPublicPage } from "@/lib/public-slugs";
 import { isAuthConfigured } from "@/lib/server/auth";
 
 const clerkHandler = clerkMiddleware();
@@ -31,7 +32,8 @@ function isMarkdownCapable(pathname: string) {
 
 export default function middleware(request: NextRequest, event: NextFetchEvent) {
   if (isMarkdownCapable(request.nextUrl.pathname)) {
-    const target = markdownTarget(request);
+    // Once the page starts streaming its status is fixed at 200, so unknown slugs go to a path with no route.
+    const target = markdownTarget(request) ?? (isMissingPublicPage(request.nextUrl.pathname) ? "/not-found" : undefined);
     const response = target ? NextResponse.rewrite(new URL(target, request.url)) : NextResponse.next();
     response.headers.append("Vary", "Accept");
     return response;
