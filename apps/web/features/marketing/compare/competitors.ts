@@ -2,8 +2,8 @@ import { siteName } from "@/lib/site";
 import { count, defaultRetryHours, deliveryLimits, freePlan, monthlyDeliveries, monthlyPrice, paidPlans } from "../limits";
 
 
-export const competitorsChecked = "November 28, 2026";
-export const competitorsUpdated = "2026-12-12";
+export const competitorsChecked = "December 31, 2026";
+export const competitorsUpdated = "2026-12-31";
 
 export type Competitor = {
   slug: string;
@@ -56,7 +56,7 @@ const svix: Competitor = {
   title: "A Svix alternative for small teams",
   description: `Looking for a Svix alternative? ${siteName} vs Svix on price at 100k and 500k deliveries, retries, signing, portals, and SDKs, plus other Svix alternatives.`,
   summary: `Svix is the most complete webhook sending service: an embeddable customer portal on every plan, SDKs in nine languages, uptime SLAs, and enterprise compliance. ${siteName} does less. It's a REST API with strict endpoint checks and a record of every attempt, starting at ${monthlyPrice(starter)} a month. If your customers need to manage their own endpoints today, choose Svix. If you manage endpoints from your own app and want a smaller bill, ${siteName} fits.`,
-  checked: "December 9, 2026",
+  checked: "December 31, 2026",
   reasons: [
     "The plan after Basic is Professional, from $490 a month. The unbranded customer portal, static source IPs, object storage endpoints, and the SOC 2 report start there.",
     "Custom retry schedules are on Enterprise only. Every other plan uses the standard schedule of 8 attempts over about 28 hours.",
@@ -130,8 +130,8 @@ const hookdeck: Competitor = {
   summary: `Outpost is open source under Apache-2.0, runs managed or self-hosted, delivers to queues and streams as well as webhooks, and bills per event, which makes it very cheap at volume. ${siteName} is hosted only, sends to HTTPS endpoints, and charges a flat monthly price with longer history on its small plans. If you need queues, self-hosting, or the lowest cost per event, choose Outpost. If you want a fixed bill and strict defaults for plain webhooks, ${siteName} fits.`,
   rows: [
     { label: "Hosting", ours: "Hosted", theirs: "Managed by Hookdeck, or self-host the Apache-2.0 code" },
-    { label: "Free tier", ours: ourFree, theirs: "First 50,000 events free on the managed service; self-hosting is free" },
-    { label: "Pricing model", ours: `Flat monthly plans: ${ourPlans}`, theirs: "$10 per million events after the free 50,000, billed in 10,000-event chunks; Growth from $499 a month plus usage. Retries aren't billed" },
+    { label: "Free tier", ours: ourFree, theirs: "50,000 events a month free on the managed service; self-hosting is free" },
+    { label: "Pricing model", ours: `Flat monthly plans: ${ourPlans}`, theirs: "$10 per million events after the free 50,000 each month, billed in 10,000-event chunks; Growth from $499 a month plus usage. Retries aren't billed" },
     { label: atVolume(starter), ours: `${monthlyPrice(starter)} (${starter.name})`, theirs: `About ${outpostStarter(starter.limits.monthly_deliveries)} (Starter)` },
     { label: atVolume(growth), ours: `${monthlyPrice(growth)} (${growth.name})`, theirs: `About ${outpostStarter(growth.limits.monthly_deliveries)} (Starter)` },
     { label: "Delivery history", ours: ourHistory, theirs: "7 days (Starter), 30 (Growth)", ahead: true },
@@ -143,7 +143,7 @@ const hookdeck: Competitor = {
     { label: "Team members", ours: ourMembers, theirs: "Unlimited seats" },
     { label: "Uptime SLA", ours: "None published yet", theirs: "99.99% (Growth), 99.999% (Enterprise)" },
   ],
-  tableNote: `${fanOut} ${siteName} counts one delivery per endpoint, and Outpost one event per destination. Outpost figures assume the first 50,000 events are free each month; its pricing page doesn't say how often that applies.`,
+  tableNote: `${fanOut} ${siteName} counts one delivery per endpoint, and Outpost one event per destination.`,
   chooseThem: "You need to deliver to queues or streams such as SQS, Kafka, or Pub/Sub, you want to self-host open-source code, you want a tenant portal or SDKs, or you send a lot of events and want the lowest price per event.",
   chooseUs: `You send plain HTTPS webhooks and want a fixed monthly bill, with ${starter.retention_days} days of history from ${monthlyPrice(starter)} a month. Safety checks are always on: every endpoint must answer a signed ownership challenge before it can be enabled, deliveries go only to public addresses, and redirects are never followed. Each attempt is recorded before it's sent, and you can replay any delivery. ${siteName} is young: there's no portal, SDK, or SLA yet.`,
   switching: [
@@ -263,7 +263,7 @@ const webhookAdmin: Competitor = {
     { label: "Signing", ours: "Standard Webhooks; the previous secret keeps signing for 5 minutes after a rotation", theirs: "Standard Webhooks; you can bring the whsec_ secret you use today" },
     { label: "Response timeout", ours: "30 seconds", theirs: "15 seconds" },
     { label: "Customer portal", ours: "Not yet; manage endpoints through the API", theirs: "Embeddable portal from Starter" },
-    { label: "Official SDKs", ours: "None yet; REST API with an OpenAPI spec", theirs: "Node.js, Python, PHP, Ruby, and Go, plus an MCP server for AI agents" },
+    { label: "Official SDKs", ours: "None yet; REST API with an OpenAPI spec", theirs: "Node.js, Go, and PHP, plus an MCP server for AI agents" },
     { label: "Team members", ours: ourMembers, theirs: "Up to 3 (Free), unlimited from Starter" },
     { label: "Static IP", ours: "Not yet", theirs: "From Starter" },
   ],

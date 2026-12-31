@@ -2,7 +2,7 @@ import { siteName } from "@/lib/site";
 import { competitors } from "./competitors";
 
 export const comparePath = "/compare";
-export const compareUpdated = "2026-12-12";
+export const compareUpdated = "2026-12-31";
 
 export const compareTitle = `Compare ${siteName}`;
 export const compareMetaTitle = `${siteName} vs Svix, Hookdeck, Convoy, Hook0, and Webhook Admin`;
